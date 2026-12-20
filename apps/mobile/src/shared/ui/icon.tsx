@@ -2,7 +2,8 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { colors } from '@/shared/theme';
 import type { ColorToken } from '@/shared/theme';
 
-export type IconName = 'camera' | 'mic' | 'keyboard' | 'minus' | 'plus' | 'close';
+export type IconName =
+  'camera' | 'mic' | 'keyboard' | 'minus' | 'plus' | 'close' | 'today' | 'health' | 'document';
 
 export interface IconProps {
   name: IconName;
@@ -51,6 +52,22 @@ export function Icon({ name, size = 22, color = 'text' }: IconProps) {
       {name === 'minus' ? <Path d="M6 12h12" {...common} /> : null}
       {name === 'plus' ? <Path d="M12 6v12M6 12h12" {...common} /> : null}
       {name === 'close' ? <Path d="M7 7l10 10M17 7L7 17" {...common} /> : null}
+      {name === 'today' ? (
+        <>
+          <Circle cx={12} cy={12} r={7.5} {...common} />
+          <Path d="M12 8v4l2.5 2" {...common} />
+        </>
+      ) : null}
+      {name === 'health' ? <Path d="M3.5 12h4l2-5 4 10 2-5h5" {...common} /> : null}
+      {name === 'document' ? (
+        <>
+          <Path
+            d="M7 3.5h6.5L18 8v11a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1-1.5z"
+            {...common}
+          />
+          <Path d="M13 3.5V8h5M9 13h6M9 16.5h4" {...common} />
+        </>
+      ) : null}
     </Svg>
   );
 }

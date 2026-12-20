@@ -11,6 +11,8 @@ export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
   /** A field-level message; replaces the hint and is announced to screen readers. */
   error?: string | null;
   hint?: string;
+  /** For a field inside a labelled row: the label is read aloud but not drawn. */
+  hideLabel?: boolean;
   ref?: React.Ref<TextInputInstance>;
 }
 
@@ -20,6 +22,7 @@ export function TextField({
   prefix,
   error,
   hint,
+  hideLabel = false,
   onFocus,
   onBlur,
   ref,
@@ -29,14 +32,16 @@ export function TextField({
   const message = error ?? hint;
   return (
     <View style={{ gap: spacing.xs }}>
-      <Text variant="callout" color="textMuted">
-        {label}
-      </Text>
+      {hideLabel ? null : (
+        <Text variant="callout" color="textMuted">
+          {label}
+        </Text>
+      )}
       <View
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          minHeight: 56,
+          minHeight: hideLabel ? 44 : 56,
           borderRadius: radius.md,
           backgroundColor: colors.fill,
           paddingHorizontal: spacing.md,

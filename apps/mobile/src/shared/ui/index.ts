@@ -19,3 +19,5 @@ export { Segmented } from './segmented';
 export type { SegmentedProps } from './segmented';
 export { Icon } from './icon';
 export type { IconName, IconProps } from './icon';
+export { TabButton } from './tab-button';
+export type { TabButtonProps } from './tab-button';

@@ -9,6 +9,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { clearNudges } from '@/features/nudges';
 import { clearOnboarding, useOnboardingHydrated, useRevealing } from '@/features/onboarding';
 import { onSignOut, useRefreshSession, useSessionStore } from '@/features/session';
 import {
@@ -64,6 +65,14 @@ export default function RootLayout() {
 
   // Per-person answers on this device go when the person signs out.
   useEffect(() => onSignOut(clearOnboarding), []);
+  // Reminders belong to the person who turned them on.
+  useEffect(
+    () =>
+      onSignOut(() => {
+        void clearNudges();
+      }),
+    [],
+  );
 
   // A font failure falls back to system fonts rather than holding the splash forever.
   const ready =

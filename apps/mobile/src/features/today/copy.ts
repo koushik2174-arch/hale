@@ -1,4 +1,10 @@
-import type { Brief, MealSlot } from '@hale/contracts';
+import type { Brief, FocusId, MealSlot } from '@hale/contracts';
+
+const FOCUS_NUTRIENT: Readonly<Record<FocusId, string>> = {
+  fat_cap: 'fat',
+  carb_cap: 'carbs',
+  fiber_floor: 'fibre',
+};
 
 const SLOT: Readonly<Record<MealSlot, string>> = {
   breakfast: 'breakfast',
@@ -21,6 +27,7 @@ export const copy = {
     const part = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
     return `${part}, ${name}`;
   },
+  tab: 'Today',
   backToToday: 'Back to today',
   ask: 'Ask Hale',
   streak: (days: number) => (days === 1 ? '1 day' : `${n(days)} days`),
@@ -60,6 +67,10 @@ export const copy = {
     proteinOf: (eaten: string, target: string) => `${eaten} of ${target} g protein`,
     label: (kcal: string, target: string, protein: string, proteinTarget: string) =>
       `${kcal} of ${target} kcal eaten, ${protein} of ${proteinTarget} g protein`,
+  },
+  focus: {
+    line: (id: FocusId, kind: 'cap' | 'floor', eaten: string, grams: string) =>
+      `${eaten} of ${grams} g ${FOCUS_NUTRIENT[id]} ${kind === 'cap' ? 'budget' : 'goal'}`,
   },
   week: {
     label: 'This week',

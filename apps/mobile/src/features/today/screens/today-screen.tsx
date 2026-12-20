@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { sessionCopy, useSessionStore } from '@/features/session';
 import { AskSheet } from '@/features/assistant';
-import { clearNudges, NudgeOffer, useNudges } from '@/features/nudges';
+import { NudgeOffer, useNudges } from '@/features/nudges';
 import { CaptureDock, CaptureSheet, DEFAULT_PHOTO_SOURCE, useMealCapture } from '@/features/meals';
 import { ApiError } from '@/shared/lib/api-error';
 import { formatShortDate, localToday } from '@/shared/lib/format';
@@ -12,6 +12,7 @@ import { Button, Screen, Text } from '@/shared/ui';
 import { useToday } from '../api/use-today';
 import { copy } from '../copy';
 import { BriefCard } from '../components/brief-card';
+import { FocusBars } from '../components/focus-bars';
 import { MealTimeline } from '../components/meal-timeline';
 import { Rings } from '../components/rings';
 import { StreakChip } from '../components/streak-chip';
@@ -64,7 +65,7 @@ export function TodayScreen() {
       : undefined;
 
   return (
-    <Screen>
+    <Screen edges={['top']}>
       <ScrollView
         contentContainerStyle={{ gap: spacing.xl, paddingVertical: spacing.lg }}
         refreshControl={
@@ -142,6 +143,8 @@ export function TodayScreen() {
               proteinTarget={view.targets.proteinG}
             />
 
+            <FocusBars focus={view.focus} />
+
             <MealTimeline
               localDate={view.localDate}
               meals={view.meals}
@@ -151,11 +154,7 @@ export function TodayScreen() {
           </>
         ) : null}
         {/* Until the Me screen lands (step 8), signing out lives at the foot of Today. */}
-        <Button
-          title={sessionCopy.home.signOut}
-          variant="quiet"
-          onPress={() => void clearNudges().then(signOut)}
-        />
+        <Button title={sessionCopy.home.signOut} variant="quiet" onPress={() => void signOut()} />
       </ScrollView>
 
       {isToday || (!view && !failed) ? (

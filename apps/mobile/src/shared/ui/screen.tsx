@@ -8,12 +8,19 @@ export interface ScreenProps {
   style?: StyleProp<ViewStyle>;
   /** Readable column width on wide screens. */
   maxWidth?: number;
+  /** Inside the tab bar the bar owns the bottom inset, so tab screens pass ['top']. */
+  edges?: readonly ('top' | 'bottom')[];
 }
 
 /** Safe area, linen background, screen gutter, and a centred column on wide windows. */
-export function Screen({ children, style, maxWidth = 560 }: ScreenProps) {
+export function Screen({
+  children,
+  style,
+  maxWidth = 560,
+  edges = ['top', 'bottom'],
+}: ScreenProps) {
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={edges}>
       <View
         style={[
           {
