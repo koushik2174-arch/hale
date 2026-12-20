@@ -36,6 +36,11 @@ describe('ProfileInput', () => {
     expect(ProfileInput.safeParse(rest).error?.issues[0]?.path).toEqual(['pace']);
   });
 
+  it('refuses anyone who might still be 17', () => {
+    const result = ProfileInput.safeParse({ ...riya, birthYear: new Date().getFullYear() - 18 });
+    expect(result.error?.issues[0]?.path).toEqual(['birthYear']);
+  });
+
   it('refuses people under 18', () => {
     const result = ProfileInput.safeParse({ ...riya, birthYear: new Date().getFullYear() - 16 });
     expect(result.error?.issues[0]?.path).toEqual(['birthYear']);

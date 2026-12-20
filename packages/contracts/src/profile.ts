@@ -17,6 +17,14 @@ export const DietStyle = z.enum(['veg', 'eggetarian', 'non_veg', 'vegan']);
 export type DietStyle = z.infer<typeof DietStyle>;
 
 export const MIN_AGE_YEARS = 18;
+
+/**
+ * Only the birth year is collected, so assume the birthday has not come yet this year: someone
+ * must turn 18 at the latest last year. This turns away some 18-year-olds, never a 17-year-old.
+ */
+export function isAdultByBirthYear(birthYear: number, currentYear: number): boolean {
+  return currentYear - birthYear - 1 >= MIN_AGE_YEARS;
+}
 export const MIN_TARGET_BMI = 18.5;
 
 /** True when the runtime (Node or Hermes) knows this IANA zone. */
@@ -55,7 +63,7 @@ export const ProfileInput = z
     /** IANA zone, e.g. "Asia/Kolkata". Decides which day a meal belongs to. */
     timezone: z.string().refine(isKnownTimezone, { error: 'Unknown timezone' }),
   })
-  .refine((p) => new Date().getFullYear() - p.birthYear >= MIN_AGE_YEARS, {
+  .refine((p) => isAdultByBirthYear(p.birthYear, new Date().getFullYear()), {
     error: 'Hale is built for adults 18 and over',
     path: ['birthYear'],
   })
