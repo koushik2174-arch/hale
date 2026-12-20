@@ -55,6 +55,18 @@ export const MealItem = z.object({
 });
 export type MealItem = z.infer<typeof MealItem>;
 
+/** Audio formats phones and browsers record in, all readable by the AI. */
+export const VoiceMimeType = z.enum([
+  'audio/m4a',
+  'audio/mp4',
+  'audio/aac',
+  'audio/webm',
+  'audio/ogg',
+  'audio/mpeg',
+  'audio/wav',
+]);
+export type VoiceMimeType = z.infer<typeof VoiceMimeType>;
+
 /** What to analyse. Media is base64 so one JSON request carries it; the app downsizes first. */
 export const AnalyzeMealRequest = z.discriminatedUnion('kind', [
   z.object({
@@ -74,14 +86,7 @@ export const AnalyzeMealRequest = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('voice'),
     audioBase64: Base64,
-    mimeType: z.enum([
-      'audio/m4a',
-      'audio/mp4',
-      'audio/aac',
-      'audio/webm',
-      'audio/mpeg',
-      'audio/wav',
-    ]),
+    mimeType: VoiceMimeType,
   }),
 ]);
 export type AnalyzeMealRequest = z.infer<typeof AnalyzeMealRequest>;
