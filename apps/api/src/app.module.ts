@@ -6,6 +6,7 @@ import { APP_CONFIG, ConfigModule } from './config/config.module';
 import type { AppConfig } from './config/env';
 import { HealthModule } from './health/health.module';
 import { AccessTokenGuard, IdentityModule } from './modules/identity';
+import { ProfileModule } from './modules/profile';
 import { ProblemDetailsFilter } from './shared/http/problem-details.filter';
 import { CoreModule } from './shared/infrastructure/core.module';
 import { DatabaseModule } from './shared/infrastructure/database/database.module';
@@ -50,6 +51,7 @@ function pathOnly(url: string | undefined): string {
     DatabaseModule,
     HealthModule,
     IdentityModule,
+    ProfileModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ProblemDetailsFilter },

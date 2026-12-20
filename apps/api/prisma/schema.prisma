@@ -12,13 +12,87 @@ datasource db {
 
 /// A person, identified by their mobile number (E.164). No OTP: identity, not authentication.
 model User {
-  id          String    @id @default(uuid()) @db.Uuid
-  phone       String    @unique
+  id          String       @id @default(uuid()) @db.Uuid
+  phone       String       @unique
   /// First name, set when onboarding completes.
   name        String?
-  onboardedAt DateTime? @map("onboarded_at") @db.Timestamptz
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  onboardedAt DateTime?    @map("onboarded_at") @db.Timestamptz
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  profile     Profile?
+  goalTargets GoalTarget[]
 
   @@map("users")
+}
+
+enum GoalType {
+  lose_weight
+  build_strength
+  eat_better
+  improve_marker
+}
+
+enum Sex {
+  female
+  male
+}
+
+enum ActivityLevel {
+  sedentary
+  light
+  moderate
+  very_active
+}
+
+enum Pace {
+  gentle
+  steady
+  brisk
+}
+
+enum DietStyle {
+  veg
+  eggetarian
+  non_veg
+  vegan
+}
+
+/// Onboarding answers. One row per user; edits overwrite it.
+model Profile {
+  userId         String        @id @map("user_id") @db.Uuid
+  goal           GoalType
+  why            String?
+  sex            Sex
+  birthYear      Int           @map("birth_year")
+  heightCm       Float         @map("height_cm")
+  weightKg       Float         @map("weight_kg")
+  targetWeightKg Float?        @map("target_weight_kg")
+  pace           Pace?
+  activity       ActivityLevel
+  diet           DietStyle
+  timezone       String
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+/// Daily targets, versioned by the local date they start: past days keep the targets they had.
+model GoalTarget {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  effectiveFrom DateTime @map("effective_from") @db.Date
+  kcal          Int
+  proteinG      Int      @map("protein_g")
+  carbsG        Int      @map("carbs_g")
+  fatG          Int      @map("fat_g")
+  fiberG        Int      @map("fiber_g")
+  /// The arithmetic shown in "Why these numbers".
+  explanation   Json
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, effectiveFrom])
+  @@map("goal_targets")
 }
