@@ -55,3 +55,7 @@ GoogleService-Info.plist
 
 # agent skills (restore with: npx skills install)
 .claude/skills/
+
+# api: generated prisma client, local postgres data
+apps/api/src/generated/
+apps/api/.pgdata/

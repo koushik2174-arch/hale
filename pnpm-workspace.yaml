@@ -4,3 +4,13 @@ packages:
 
 # React Native's Metro bundler expects a flat node_modules layout.
 nodeLinker: hoisted
+
+# Packages allowed to run install scripts (everything else is blocked by pnpm).
+allowBuilds:
+  '@prisma/engines': true
+  prisma: true
+  '@swc/core': true
+  '@embedded-postgres/darwin-arm64': true
+  '@embedded-postgres/darwin-x64': true
+  '@embedded-postgres/linux-x64': true
+  '@embedded-postgres/linux-arm64': true
