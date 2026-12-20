@@ -34,6 +34,21 @@ describe('GET /health', () => {
     expect(response.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
   });
 
+  it('lets browsers edit and delete, not just read and create', async () => {
+    const preflight = await app.inject({
+      method: 'OPTIONS',
+      url: '/v1/plan',
+      headers: {
+        origin: 'http://localhost:8081',
+        'access-control-request-method': 'PUT',
+        'access-control-request-headers': 'authorization,content-type',
+      },
+    });
+    expect(preflight.statusCode).toBe(204);
+    expect(preflight.headers['access-control-allow-methods']).toContain('PUT');
+    expect(preflight.headers['access-control-allow-methods']).toContain('DELETE');
+  });
+
   it('answers unknown routes with a problem document', async () => {
     const response = await app.inject({ method: 'GET', url: '/v1/nope' });
     expect(response.statusCode).toBe(404);

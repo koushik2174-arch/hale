@@ -34,6 +34,8 @@ export function configureApp(app: NestFastifyApplication, config: AppConfig): vo
   app.setGlobalPrefix('v1', { exclude: ['health'] });
   app.enableCors({
     origin: config.CORS_ORIGINS.includes('*') ? true : [...config.CORS_ORIGINS],
+    // Fastify's CORS default is GET, HEAD, POST only; the API also edits (PUT) and deletes.
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
     exposedHeaders: [REQUEST_ID_HEADER],
   });
   app
