@@ -37,6 +37,8 @@ export const base = tseslint.config(
     files: ['**/*.test.ts', '**/*.spec.ts', '**/test/**'],
     rules: {
       '@typescript-eslint/no-non-null-assertion': 'off',
+      // Asymmetric matchers (expect.any, objectContaining) are typed `any` by Vitest.
+      '@typescript-eslint/no-unsafe-assignment': 'off',
     },
   },
 );

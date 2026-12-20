@@ -13,6 +13,9 @@ const TrustProxy = z
     return value.split(',').map((entry) => entry.trim());
   });
 
+/** The placeholder in .env.example; signing with it in production would be signing in public. */
+const EXAMPLE_JWT_SECRET = 'dev-only-secret-change-me-0123456789abcdef';
+
 const EnvSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -24,6 +27,8 @@ const EnvSchema = z
       .optional()
       .transform((value) => (value ?? '*').split(',').map((origin) => origin.trim())),
     TRUST_PROXY: TrustProxy,
+    /** HMAC key for session tokens. Generate with: openssl rand -base64 48 */
+    JWT_SECRET: z.string().min(32, 'Use at least 32 characters'),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production' && env.CORS_ORIGINS.includes('*')) {
@@ -31,6 +36,13 @@ const EnvSchema = z
         code: 'custom',
         path: ['CORS_ORIGINS'],
         message: 'Set explicit origins in production; "*" is only for development',
+      });
+    }
+    if (env.NODE_ENV === 'production' && env.JWT_SECRET === EXAMPLE_JWT_SECRET) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['JWT_SECRET'],
+        message: 'Generate a real secret; the example value is public',
       });
     }
   });

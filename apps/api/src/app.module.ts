@@ -1,10 +1,13 @@
 import { Module, RequestMethod } from '@nestjs/common';
-import { APP_FILTER } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { APP_CONFIG, ConfigModule } from './config/config.module';
 import type { AppConfig } from './config/env';
 import { HealthModule } from './health/health.module';
+import { AccessTokenGuard, IdentityModule } from './modules/identity';
 import { ProblemDetailsFilter } from './shared/http/problem-details.filter';
+import { CoreModule } from './shared/infrastructure/core.module';
 import { DatabaseModule } from './shared/infrastructure/database/database.module';
 
 /** Path without the query string: query values may hold phone numbers or lab results. */
@@ -41,9 +44,18 @@ function pathOnly(url: string | undefined): string {
         },
       }),
     }),
+    // In-memory counters are per instance; move to Redis storage when running more than one.
+    ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 120 }]),
+    CoreModule,
     DatabaseModule,
     HealthModule,
+    IdentityModule,
   ],
-  providers: [{ provide: APP_FILTER, useClass: ProblemDetailsFilter }],
+  providers: [
+    { provide: APP_FILTER, useClass: ProblemDetailsFilter },
+    // Order matters: rate limiting runs before token checks.
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useExisting: AccessTokenGuard },
+  ],
 })
 export class AppModule {}

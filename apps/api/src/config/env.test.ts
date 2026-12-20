@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from './env';
 
-const valid = { DATABASE_URL: 'postgresql://hale:hale@localhost:5433/hale' };
+const valid = {
+  DATABASE_URL: 'postgresql://hale:hale@localhost:5433/hale',
+  JWT_SECRET: 'x'.repeat(32),
+};
 
 describe('loadConfig', () => {
   it('applies defaults', () => {
@@ -15,8 +18,12 @@ describe('loadConfig', () => {
     expect(config.CORS_ORIGINS).toEqual(['https://a.app', 'https://b.app']);
   });
 
+  it('refuses a short token secret', () => {
+    expect(() => loadConfig({ ...valid, JWT_SECRET: 'short' })).toThrow(/JWT_SECRET/);
+  });
+
   it('refuses to start without a Postgres URL', () => {
-    expect(() => loadConfig({})).toThrow(/DATABASE_URL/);
+    expect(() => loadConfig({ JWT_SECRET: valid.JWT_SECRET })).toThrow(/DATABASE_URL/);
     expect(() => loadConfig({ DATABASE_URL: 'mysql://x@y/z' })).toThrow(/DATABASE_URL/);
   });
 });
@@ -27,6 +34,16 @@ describe('loadConfig in production', () => {
   it('refuses a missing or wildcard CORS origin', () => {
     expect(() => loadConfig(prod)).toThrow(/CORS_ORIGINS/);
     expect(() => loadConfig({ ...prod, CORS_ORIGINS: '*' })).toThrow(/CORS_ORIGINS/);
+  });
+
+  it('refuses the example token secret', () => {
+    expect(() =>
+      loadConfig({
+        ...prod,
+        CORS_ORIGINS: 'https://hale.app',
+        JWT_SECRET: 'dev-only-secret-change-me-0123456789abcdef',
+      }),
+    ).toThrow(/JWT_SECRET/);
   });
 
   it('accepts explicit origins', () => {

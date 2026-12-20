@@ -10,9 +10,21 @@ const OTHER_MODULE_INTERNALS = {
   message: 'Import another module through its index.ts, never its internals.',
 };
 
+/** An import path that names another module's layer folder (from anywhere outside modules). */
+const MODULE_INTERNALS_BY_PATH = {
+  regex: String.raw`(^|/)modules/[\w-]+/(domain|application|infrastructure|interface)(/|$)`,
+  message: 'Import a module through its index.ts, never its internals.',
+};
+
 export default [
   ...base,
   { ignores: ['src/generated/**', 'dist/**'] },
+  {
+    // Files outside layer folders (app.module, health, module roots). Layer folders below
+    // replace this rule with their stricter set.
+    files: ['src/**/*.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [MODULE_INTERNALS_BY_PATH] }] },
+  },
   {
     rules: {
       // Nest modules are decorated empty classes by design.
@@ -35,6 +47,7 @@ export default [
               message: 'Domain is the innermost layer.',
             },
             OTHER_MODULE_INTERNALS,
+            MODULE_INTERNALS_BY_PATH,
           ],
         },
       ],
@@ -50,6 +63,7 @@ export default [
             { group: DRIVERS, message: 'Use cases depend on ports, not drivers.' },
             { group: ['**/interface/**'], message: 'Application must not depend on HTTP.' },
             OTHER_MODULE_INTERNALS,
+            MODULE_INTERNALS_BY_PATH,
           ],
         },
       ],
@@ -64,6 +78,7 @@ export default [
           patterns: [
             { group: ['**/interface/**'], message: 'Adapters must not depend on HTTP.' },
             OTHER_MODULE_INTERNALS,
+            MODULE_INTERNALS_BY_PATH,
           ],
         },
       ],
@@ -81,6 +96,7 @@ export default [
               message: 'Controllers call use cases.',
             },
             OTHER_MODULE_INTERNALS,
+            MODULE_INTERNALS_BY_PATH,
           ],
         },
       ],
