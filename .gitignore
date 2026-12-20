@@ -52,3 +52,6 @@ GoogleService-Info.plist
 # tooling caches
 .metro-health-check*
 .pnpm-store/
+
+# agent skills (restore with: npx skills install)
+.claude/skills/
