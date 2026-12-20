@@ -5,6 +5,7 @@ import type { BodyProfileProps } from '../domain/body-profile';
 import { GOAL_STRATEGIES } from '../domain/goals';
 import { TargetCalculator } from '../domain/target-calculator';
 import type { IdentityGateway, PlanRepository, StoredPlan } from './ports';
+import { PlanDrafter } from './plan-drafter';
 import { SavePlan } from './save-plan';
 
 class RecordingPlans implements PlanRepository {
@@ -52,7 +53,11 @@ function setUp() {
   return {
     plans,
     identity,
-    savePlan: new SavePlan(plans, identity, lateEvening, new TargetCalculator(GOAL_STRATEGIES)),
+    savePlan: new SavePlan(
+      plans,
+      identity,
+      new PlanDrafter(lateEvening, new TargetCalculator(GOAL_STRATEGIES)),
+    ),
   };
 }
 

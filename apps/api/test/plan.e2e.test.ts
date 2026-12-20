@@ -39,6 +39,21 @@ describe('plan', () => {
     await app.close();
   });
 
+  it('previews targets without saving or finishing onboarding', async () => {
+    const preview = await app.inject({
+      method: 'POST',
+      url: '/v1/plan/preview',
+      headers: auth,
+      payload: riya,
+    });
+    expect(preview.statusCode).toBe(200);
+    expect(preview.json()).toMatchObject({ kcal: 1400, explanation: { weeklyChangeKg: -0.49 } });
+    const versions = await app.get(PrismaService).goalTarget.count({ where: { userId } });
+    expect(versions).toBe(0);
+    const me = await app.inject({ url: '/v1/me', headers: auth });
+    expect(me.json()).toMatchObject({ onboarded: false });
+  });
+
   it('has no plan before onboarding', async () => {
     const response = await app.inject({ url: '/v1/plan', headers: auth });
     expect(response.statusCode).toBe(404);
