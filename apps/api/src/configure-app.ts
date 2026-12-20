@@ -6,8 +6,11 @@ import type { AppConfig } from './config/env';
 
 const REQUEST_ID_HEADER = 'x-request-id';
 const SAFE_REQUEST_ID = /^[\w.-]{1,64}$/;
-/** JSON bodies stay small; routes that take uploads set their own limit. */
-const DEFAULT_BODY_LIMIT_BYTES = 1024 * 1024;
+/**
+ * Meal photos and voice notes travel as base64 JSON (the app downsizes them first), so the
+ * limit covers one compressed photo; everything else is far smaller.
+ */
+const DEFAULT_BODY_LIMIT_BYTES = 6 * 1024 * 1024;
 
 /**
  * Fastify owns the request id. A caller's id is reused only when it is short and plain, so it

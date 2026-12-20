@@ -21,6 +21,7 @@ model User {
   updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz
   profile     Profile?
   goalTargets GoalTarget[]
+  meals       Meal[]
 
   @@map("users")
 }
@@ -95,4 +96,45 @@ model GoalTarget {
 
   @@unique([userId, effectiveFrom])
   @@map("goal_targets")
+}
+
+enum MealSlot {
+  breakfast
+  lunch
+  snack
+  dinner
+}
+
+enum MealSource {
+  photo
+  voice
+  text
+  usual
+}
+
+/// A logged meal. Items are JSON (re-validated on read); totals are columns so day sums stay cheap.
+model Meal {
+  id             String     @id @default(uuid()) @db.Uuid
+  userId         String     @map("user_id") @db.Uuid
+  /// The person's own calendar day the meal belongs to.
+  localDate      DateTime   @map("local_date") @db.Date
+  slot           MealSlot
+  source         MealSource
+  items          Json
+  kcal           Int
+  proteinG       Float      @map("protein_g")
+  carbsG         Float      @map("carbs_g")
+  fatG           Float      @map("fat_g")
+  fiberG         Float      @map("fiber_g")
+  /// Sent by the app per log attempt so a double tap or retry never logs twice.
+  idempotencyKey String?    @map("idempotency_key")
+  /// SHA-256 of the logged entry, to refuse a reused key carrying a different meal.
+  requestHash    String?    @map("request_hash")
+  loggedAt       DateTime   @default(now()) @map("logged_at") @db.Timestamptz
+  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, localDate])
+  @@map("meals")
 }
