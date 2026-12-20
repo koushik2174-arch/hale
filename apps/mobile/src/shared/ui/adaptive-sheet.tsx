@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import {
   GestureDetector,
   GestureHandlerRootView,
@@ -206,7 +206,15 @@ export function AdaptiveSheet({ open, onClose, title, children }: AdaptiveSheetP
                 </View>
               </View>
             </GestureDetector>
-            <View style={styles.body}>{children}</View>
+            {/* Long content (a full report, a big meal) scrolls inside the sheet's max height. */}
+            <ScrollView
+              style={styles.body}
+              contentContainerStyle={styles.bodyContent}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+            >
+              {children}
+            </ScrollView>
           </Animated.View>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>
@@ -244,5 +252,6 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.xs },
-  body: { paddingHorizontal: spacing.xl, flexShrink: 1 },
+  body: { flexGrow: 0, flexShrink: 1 },
+  bodyContent: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xs },
 });
