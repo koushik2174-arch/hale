@@ -17,6 +17,8 @@ export const colors = {
   protein: '#6A5ACD',
   carbs: '#3A9FC4',
   fat: '#E26D5A',
+  /** Behind sheets and modals: the text colour at 32 %. */
+  scrim: 'rgba(30, 42, 35, 0.32)',
 } as const;
 
 export type ColorToken = keyof typeof colors;
