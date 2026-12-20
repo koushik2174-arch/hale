@@ -45,7 +45,7 @@
   - Today.
   - Report → focus areas.
   - Ask sheet with grounded answers.
-  - Streak with a freeze, and the day-complete moment.
+  - Streak with a freeze (any logged meal counts; one automatic freeze a week), and the day-complete moment.
   - Local nudges.
   - AdaptiveSheet.
   - Offline-safe cache.

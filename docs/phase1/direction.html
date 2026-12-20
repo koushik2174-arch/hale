@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hale: direction for early feedback</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #faf7f2;
+        --surface: #ffffff;
+        --fill: #f1ece3;
+        --text: #1e2a23;
+        --muted: #5e6b63;
+        --border: #e6e0d6;
+        --primary: #2f6b4f;
+        --accent: #f2a93b;
+        --success: #287a51;
+        --warning: #9a5a09;
+        --attention: #b4492b;
+        --protein: #6a5acd;
+        --carbs: #3a9fc4;
+        --fat: #e26d5a;
+        --shadow: 0 4px 12px rgba(43, 36, 24, 0.06);
+        --shadow-sheet: 0 -8px 28px rgba(43, 36, 24, 0.12);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        background: #ece6db;
+        color: var(--text);
+        font:
+          400 15px/1.45 'Plus Jakarta Sans',
+          system-ui,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .display {
+        font-family: 'Fraunces', Georgia, serif;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .semi {
+        font-weight: 600;
+      }
+
+      /* ---------- one-pager ---------- */
+      .brief {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 56px 40px 24px;
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 56px;
+      }
+      .brief h1 {
+        font-size: 44px;
+        line-height: 1.1;
+        margin-bottom: 16px;
+      }
+      .brief .lede {
+        font-size: 18px;
+        color: var(--muted);
+        max-width: 34ch;
+      }
+      .brief h2 {
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-weight: 600;
+        margin: 28px 0 10px;
+      }
+      .brief ol,
+      .brief ul {
+        padding-left: 20px;
+      }
+      .brief li {
+        margin-bottom: 8px;
+      }
+      .brief li b {
+        font-weight: 600;
+      }
+      .ask {
+        background: var(--surface);
+        border-radius: 16px;
+        padding: 20px 22px;
+        box-shadow: var(--shadow);
+        margin-top: 28px;
+      }
+      .ask h2 {
+        margin-top: 0;
+      }
+
+      /* ---------- phone frames ---------- */
+      .screens {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 24px 40px 72px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 32px 28px;
+        justify-content: center;
+      }
+      .frame {
+        width: 330px;
+      }
+      .frame figcaption {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 12px;
+        padding: 0 6px;
+      }
+      .frame figcaption b {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .phone {
+        position: relative;
+        width: 330px;
+        height: 730px;
+        border-radius: 40px;
+        background: var(--bg);
+        border: 8px solid #1e2a23;
+        overflow: hidden;
+      }
+      .status {
+        height: 34px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 22px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .pad {
+        padding: 0 20px;
+      }
+      .card {
+        background: var(--surface);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        padding: 14px 16px;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        padding: 7px 13px;
+        font-size: 13px;
+        font-weight: 600;
+        background: var(--fill);
+        color: var(--text);
+        white-space: nowrap;
+      }
+      .pill.on {
+        background: var(--text);
+        color: #fff;
+      }
+      .cta {
+        display: block;
+        text-align: center;
+        border-radius: 999px;
+        padding: 15px;
+        font-weight: 600;
+        background: var(--primary);
+        color: #fff;
+      }
+      .cta.off {
+        background: var(--fill);
+        color: var(--muted);
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .tiny {
+        font-size: 12px;
+      }
+      .small {
+        font-size: 13px;
+      }
+      .orb {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        flex: none;
+        background:
+          radial-gradient(circle at 35% 35%, #f6c46f 0 22%, transparent 60%),
+          radial-gradient(circle at 60% 65%, #2f6b4f 0 45%, #4f8a6c 100%);
+      }
+      .orb.lg {
+        width: 34px;
+        height: 34px;
+      }
+      .hatch {
+        background: repeating-linear-gradient(-45deg, #e9e2d6 0 8px, #efe9df 8px 16px);
+        color: var(--muted);
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+      }
+
+      /* phone entry */
+      .entry h3 {
+        font-size: 34px;
+        line-height: 1.1;
+        margin: 56px 0 10px;
+      }
+      .field {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        background: var(--surface);
+        border-radius: 14px;
+        padding: 16px;
+        font-size: 20px;
+        margin-top: 28px;
+        box-shadow: 0 0 0 2px var(--primary);
+      }
+      .field .cc {
+        color: var(--muted);
+        padding-right: 10px;
+        border-right: 1px solid var(--border);
+      }
+      .caret {
+        width: 2px;
+        height: 22px;
+        background: var(--primary);
+      }
+      .keys {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #e8e2d8;
+        padding: 8px 6px 18px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      .keys span {
+        background: #fff;
+        border-radius: 8px;
+        text-align: center;
+        padding: 9px 0;
+        font-size: 19px;
+      }
+      .keys span.ghost {
+        background: transparent;
+      }
+
+      /* plan reveal */
+      .big {
+        font-size: 64px;
+        line-height: 1;
+      }
+      .rule {
+        height: 1px;
+        background: var(--border);
+        margin: 16px 0;
+      }
+      .habit {
+        display: grid;
+        grid-template-columns: 22px 1fr;
+        gap: 10px;
+        margin-bottom: 12px;
+        font-size: 13px;
+      }
+      .habit .n {
+        font-weight: 600;
+        color: var(--primary);
+      }
+
+      /* today */
+      .week {
+        display: flex;
+        justify-content: space-between;
+        margin: 8px 0 10px;
+      }
+      .week div {
+        width: 34px;
+        text-align: center;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .week b {
+        display: block;
+        font-size: 14px;
+        color: var(--text);
+        font-weight: 600;
+        margin-top: 3px;
+        padding: 4px 0;
+        border-radius: 10px;
+      }
+      .week .done b::after {
+        content: '';
+        display: block;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--primary);
+        margin: 3px auto 0;
+      }
+      .week .today b {
+        background: var(--text);
+        color: #fff;
+      }
+      .rings {
+        display: grid;
+        grid-template-columns: 112px 1fr;
+        gap: 16px;
+        align-items: center;
+      }
+      .legend div {
+        margin-bottom: 10px;
+      }
+      .legend .row {
+        flex-wrap: wrap;
+        gap: 0 6px;
+      }
+      .legend .row span {
+        white-space: nowrap;
+      }
+      .bar {
+        height: 6px;
+        border-radius: 3px;
+        background: var(--fill);
+        margin-top: 5px;
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        border-radius: 3px;
+      }
+      .meal {
+        display: grid;
+        grid-template-columns: 40px 1fr auto;
+        gap: 12px;
+        align-items: center;
+        padding: 8px 0;
+      }
+      .meal + .meal {
+        border-top: 1px solid var(--fill);
+      }
+      .thumb {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+      }
+      .empty-slot {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        border: 1.5px dashed #cfc6b6;
+      }
+      .dock {
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+        background: var(--text);
+        border-radius: 22px;
+        padding: 8px;
+        display: grid;
+        grid-template-columns: 1.2fr 1fr 0.7fr;
+        gap: 6px;
+      }
+      .dock span {
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: center;
+        padding: 11px 0;
+        border-radius: 16px;
+      }
+      .dock span:first-child {
+        background: var(--primary);
+      }
+      .dock span:nth-child(2) {
+        background: #2b3a31;
+      }
+      .dock span:last-child {
+        background: #2b3a31;
+      }
+
+      /* sheet */
+      .scrim {
+        position: absolute;
+        inset: 0;
+        background: rgba(30, 42, 35, 0.35);
+      }
+      .sheet {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--surface);
+        border-radius: 28px 28px 0 0;
+        box-shadow: var(--shadow-sheet);
+        padding: 10px 20px 20px;
+      }
+      .handle {
+        width: 36px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--border);
+        margin: 0 auto 14px;
+      }
+      .item {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 4px 10px;
+        padding: 11px 0;
+        border-bottom: 1px solid var(--fill);
+      }
+      .stepper {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--fill);
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .tag {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .q {
+        background: #fbf3e4;
+        border-radius: 14px;
+        padding: 12px 14px;
+        margin: 12px 0;
+      }
+      .q .opts {
+        display: flex;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .q .opts .pill {
+        background: #fff;
+      }
+      .q .opts .pill.on {
+        background: var(--text);
+        color: #fff;
+      }
+
+      /* report */
+      .gauge {
+        position: relative;
+        height: 8px;
+        border-radius: 4px;
+        margin: 26px 0 6px;
+        display: grid;
+        grid-template-columns: 0.25fr 0.45fr 0.3fr;
+        gap: 3px;
+      }
+      .gauge i {
+        border-radius: 4px;
+      }
+      .marker {
+        position: absolute;
+        top: -24px;
+        transform: translateX(-50%);
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .marker::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 19px;
+        width: 2px;
+        height: 14px;
+        background: var(--text);
+        transform: translateX(-50%);
+        border-radius: 1px;
+      }
+      .mini {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--fill);
+        font-size: 13px;
+      }
+
+      /* desktop */
+      .desk-wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 40px 80px;
+      }
+      .desk {
+        border-radius: 18px;
+        border: 8px solid #1e2a23;
+        background: var(--bg);
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: 200px 1fr 400px;
+        height: 520px;
+      }
+      .nav {
+        padding: 22px 16px;
+        border-right: 1px solid var(--border);
+      }
+      .nav div {
+        padding: 9px 12px;
+        border-radius: 10px;
+        margin-bottom: 4px;
+        font-size: 14px;
+      }
+      .nav .cur {
+        background: var(--fill);
+        font-weight: 600;
+      }
+      .panel {
+        background: var(--surface);
+        border-left: 1px solid var(--border);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+      }
+      .bubble {
+        background: var(--fill);
+        border-radius: 14px;
+        padding: 10px 12px;
+        font-size: 13px;
+        margin-bottom: 10px;
+        max-width: 92%;
+      }
+      .bubble.me {
+        align-self: flex-end;
+        background: var(--text);
+        color: #fff;
+      }
+
+      @media print {
+        body {
+          background: #fff;
+        }
+        .phone,
+        .desk {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ================= ONE-PAGER ================= -->
+    <section class="brief">
+      <div>
+        <div class="row" style="justify-content: flex-start; gap: 10px; margin-bottom: 28px">
+          <div class="orb lg"></div>
+          <span class="display" style="font-size: 22px">Hale</span>
+        </div>
+        <h1 class="display">You eat, it counts. You upload, it explains.</h1>
+        <p class="lede">
+          A personal health assistant that does the heavy lifting. It notices and nudges, at most
+          twice a day, only when you forget.
+        </p>
+
+        <h2>The four flows we are building</h2>
+        <ol>
+          <li>
+            <b>Get my plan.</b> Phone number, eight one-tap questions, then a plan with the why:
+            calories and protein explained in two lines.
+          </li>
+          <li>
+            <b>Log a meal in seconds.</b> Snap, hold to talk ("2 roti, dal, thoda chawal"), type, or
+            one tap on "your usual". An editable result, honest ranges instead of fake precision.
+          </li>
+          <li>
+            <b>Understand my report.</b> Upload a blood report; see "3 worth a look, 15 look good"
+            in plain words. Each flag can become a daily focus that is tracked in your meals.
+          </li>
+          <li>
+            <b>Today with my assistant.</b> One brief, one next step, two rings, a kind streak. Ask
+            anything from a sheet, not a chat-first home.
+          </li>
+        </ol>
+      </div>
+
+      <div>
+        <h2 style="margin-top: 0">Product decisions</h2>
+        <ul>
+          <li>
+            <b>Cards first, chat second.</b> The home is a brief written by the assistant; chat is a
+            sheet you open when you have a question. Empty chat screens make the user do the work.
+          </li>
+          <li>
+            <b>Lab-to-plate loop.</b> High LDL becomes a saturated-fat budget tracked meal by meal.
+            Most apps we tried keep lab results and food logs separate; we connect them.
+          </li>
+          <li>
+            <b>Honest estimates.</b> Photos give a range (~510–620 kcal) and one tap-question when
+            unsure ("Ghee on roti?"). Answers become personal defaults.
+          </li>
+          <li>
+            <b>Kind motivation.</b> Any logged meal keeps the streak; one automatic freeze a week;
+            going over never turns red.
+          </li>
+          <li>
+            <b>Cut on purpose:</b> workouts and wearables, water, barcode, recipes, dark mode.
+          </li>
+        </ul>
+
+        <div class="ask">
+          <h2>Three questions for you</h2>
+          <ol>
+            <li>
+              Is a cards-first home with a secondary Ask sheet the right call over chat-first?
+            </li>
+            <li>Is the report → daily focus loop a good bet for the third flow?</li>
+            <li>
+              We add phone-number entry (no OTP) as identity so data follows the user across
+              devices. Acceptable for the assignment?
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCREENS ================= -->
+    <section class="screens">
+      <!-- 1. Phone entry -->
+      <figure class="frame">
+        <div class="phone entry">
+          <div class="status"><span>9:41</span><span>5G ▮</span></div>
+          <div class="pad">
+            <div class="orb lg" style="margin-top: 28px"></div>
+            <h3 class="display">Your health, handled.</h3>
+            <p class="muted">Enter your number to start. No OTP, no password.</p>
+            <div class="field num">
+              <span class="cc">+91</span><span>98450 12</span><span class="caret"></span>
+            </div>
+            <p class="tiny muted" style="margin-top: 10px">
+              Your number keeps your data with you across phones.
+            </p>
+            <div style="margin-top: 22px"><span class="cta off">Continue</span></div>
+            <p class="small" style="margin-top: 16px; text-align: center">
+              <span class="muted">Just exploring?</span>
+              <span class="semi" style="color: var(--primary)">Try a demo profile</span>
+            </p>
+          </div>
+          <div class="keys num">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span
+            ><span>7</span><span>8</span><span>9</span><span class="ghost"></span><span>0</span
+            ><span class="ghost">⌫</span>
+          </div>
+        </div>
+        <figcaption>
+          <b>Phone entry.</b> Keypad opens on its own; Continue turns on at 10 valid digits.
+          Returning users go straight to Today.
+        </figcaption>
+      </figure>
+
+      <!-- 2. Plan reveal -->
+      <figure class="frame">
+        <div class="phone">
+          <div class="status"><span>9:43</span><span>5G ▮</span></div>
+          <div class="pad">
+            <div class="row" style="justify-content: flex-start; gap: 8px; margin-top: 16px">
+              <div class="orb"></div>
+              <span class="small muted">Your plan, Riya</span>
+            </div>
+            <p class="display big num" style="margin-top: 26px">1,500</p>
+            <p class="muted">kcal a day</p>
+            <p class="display num" style="font-size: 34px; margin-top: 18px">
+              100 g
+              <span
+                class="muted"
+                style="font-size: 17px; font-family: 'Plus Jakarta Sans', sans-serif"
+                >protein</span
+              >
+            </p>
+            <div class="rule"></div>
+            <p class="small semi">Why these numbers</p>
+            <p class="small muted" style="margin-top: 4px">
+              You burn about 1,950 kcal a day. Eating 450 less loses about 0.4 kg a week, so around
+              62 kg by early April. Protein keeps you full and protects muscle.
+            </p>
+            <div class="rule"></div>
+            <p class="small semi" style="margin-bottom: 10px">Your first three habits</p>
+            <div class="habit">
+              <span class="n">1</span
+              ><span>Log what you eat for 7 days. <span class="muted">Just snap it.</span></span>
+            </div>
+            <div class="habit">
+              <span class="n">2</span
+              ><span
+                >Protein at every meal. <span class="muted">Dal, curd, eggs, paneer.</span></span
+              >
+            </div>
+            <div class="habit">
+              <span class="n">3</span
+              ><span
+                >Half a plate of sabzi.
+                <span class="muted">Fibre keeps you full on less.</span></span
+              >
+            </div>
+          </div>
+          <div style="position: absolute; left: 20px; right: 20px; bottom: 22px">
+            <span class="cta">Let's start</span>
+            <p class="tiny muted" style="text-align: center; margin-top: 10px">
+              You can change this anytime.
+            </p>
+          </div>
+        </div>
+        <figcaption>
+          <b>Plan reveal.</b> Numbers count up. The why is two lines of plain arithmetic, not a
+          lecture.
+        </figcaption>
+      </figure>
+
+      <!-- 3. Today -->
+      <figure class="frame">
+        <div class="phone">
+          <div class="status"><span>6:40</span><span>5G ▮</span></div>
+          <div class="pad">
+            <div class="row" style="margin-top: 6px; gap: 8px">
+              <div>
+                <p class="tiny muted">Sunday, 20 Dec</p>
+                <p class="display" style="font-size: 22px; white-space: nowrap">
+                  Good evening, Riya
+                </p>
+              </div>
+              <span class="pill num">6 days</span>
+            </div>
+            <div class="week num">
+              <div>M<b>14</b></div>
+              <div class="done">T<b>15</b></div>
+              <div class="done">W<b>16</b></div>
+              <div class="done">T<b>17</b></div>
+              <div class="done">F<b>18</b></div>
+              <div class="done">S<b>19</b></div>
+              <div class="today">S<b>20</b></div>
+            </div>
+
+            <div class="card" style="display: flex; gap: 12px">
+              <div class="orb"></div>
+              <div>
+                <p class="small">
+                  Protein's at <b class="semi num">36 g</b> of 100. A paneer dinner with curd adds
+                  about 25 g.
+                </p>
+                <span class="pill" style="margin-top: 8px; padding: 5px 11px">Dinner ideas</span>
+              </div>
+            </div>
+
+            <div class="card rings" style="margin-top: 10px; padding: 10px 16px">
+              <svg viewBox="0 0 128 128" width="112" height="112">
+                <circle
+                  cx="64"
+                  cy="64"
+                  r="54"
+                  fill="none"
+                  stroke="#2f6b4f"
+                  stroke-opacity=".12"
+                  stroke-width="12"
+                />
+                <circle
+                  cx="64"
+                  cy="64"
+                  r="54"
+                  fill="none"
+                  stroke="#2f6b4f"
+                  stroke-width="12"
+                  stroke-linecap="round"
+                  stroke-dasharray="208 340"
+                  transform="rotate(-90 64 64)"
+                />
+                <circle
+                  cx="64"
+                  cy="64"
+                  r="38"
+                  fill="none"
+                  stroke="#6a5acd"
+                  stroke-opacity=".12"
+                  stroke-width="12"
+                />
+                <circle
+                  cx="64"
+                  cy="64"
+                  r="38"
+                  fill="none"
+                  stroke="#6a5acd"
+                  stroke-width="12"
+                  stroke-linecap="round"
+                  stroke-dasharray="86 239"
+                  transform="rotate(-90 64 64)"
+                />
+                <text
+                  x="64"
+                  y="64"
+                  text-anchor="middle"
+                  font-family="Fraunces, serif"
+                  font-weight="600"
+                  font-size="20"
+                  fill="#1e2a23"
+                >
+                  580
+                </text>
+                <text x="64" y="80" text-anchor="middle" font-size="10" fill="#5e6b63">
+                  kcal left
+                </text>
+              </svg>
+              <div class="legend small">
+                <div>
+                  <div class="row">
+                    <span>Calories</span><span class="num muted">920 / 1,500</span>
+                  </div>
+                  <div class="bar"><i style="width: 61%; background: var(--primary)"></i></div>
+                </div>
+                <div>
+                  <div class="row">
+                    <span>Protein</span><span class="num muted">36 / 100 g</span>
+                  </div>
+                  <div class="bar"><i style="width: 36%; background: var(--protein)"></i></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 10px; padding-top: 2px; padding-bottom: 2px">
+              <div class="meal">
+                <div class="thumb hatch">img</div>
+                <div>
+                  <p class="small semi">Breakfast</p>
+                  <p class="tiny muted">Poha, chai</p>
+                </div>
+                <span class="small num muted">360</span>
+              </div>
+              <div class="meal">
+                <div class="thumb hatch">img</div>
+                <div>
+                  <p class="small semi">Lunch</p>
+                  <p class="tiny muted">2 roti, dal, bhindi</p>
+                </div>
+                <span class="small num muted">560</span>
+              </div>
+              <div class="meal">
+                <div class="empty-slot"></div>
+                <div>
+                  <p class="small semi">Evening snack</p>
+                  <p class="tiny muted">Your usual: roasted chana · 120 kcal</p>
+                </div>
+                <span class="pill" style="padding: 5px 11px; font-size: 12px">Log it</span>
+              </div>
+            </div>
+          </div>
+          <div class="dock"><span>Snap</span><span>Hold to talk</span><span>Type</span></div>
+        </div>
+        <figcaption>
+          <b>Today.</b> The assistant writes one line and one next step. "Your usual" turns a log
+          into a single tap.
+        </figcaption>
+      </figure>
+
+      <!-- 4. Meal result sheet -->
+      <figure class="frame">
+        <div class="phone">
+          <div class="status"><span>1:12</span><span>5G ▮</span></div>
+          <div class="hatch" style="height: 300px">your photo stays visible</div>
+          <div class="scrim" style="top: 34px"></div>
+          <div class="sheet">
+            <div class="handle"></div>
+            <div class="row">
+              <div>
+                <p class="display" style="font-size: 22px">Found 3 things</p>
+                <p class="tiny muted">Lunch · tweak what looks off</p>
+              </div>
+              <div style="text-align: right">
+                <p class="display num" style="font-size: 20px">~560</p>
+                <p class="tiny muted num">510–620 kcal</p>
+              </div>
+            </div>
+            <div class="item">
+              <span class="small semi">Roti</span>
+              <span class="stepper num">− 2 +</span>
+              <span class="tag num">240 kcal · 7 g protein</span><span></span>
+            </div>
+            <div class="item">
+              <span class="small semi">Dal tadka</span>
+              <span class="stepper num">− 1 katori +</span>
+              <span class="tag num">180 kcal · 9 g protein</span><span></span>
+            </div>
+            <div class="item">
+              <span class="small semi">Bhindi sabzi</span>
+              <span class="stepper num">− ½ katori +</span>
+              <span class="tag num">90 kcal · estimated</span><span></span>
+            </div>
+            <div class="q">
+              <p class="small semi">Ghee on the roti?</p>
+              <div class="opts">
+                <span class="pill">None</span><span class="pill on">1 tsp</span
+                ><span class="pill">2 tsp</span>
+              </div>
+            </div>
+            <span class="cta">Log it</span>
+          </div>
+        </div>
+        <figcaption>
+          <b>Meal result.</b> A range until you confirm, one question only when unsure, household
+          portions. Your ghee answer becomes a default.
+        </figcaption>
+      </figure>
+
+      <!-- 5. Report -->
+      <figure class="frame">
+        <div class="phone">
+          <div class="status"><span>8:05</span><span>5G ▮</span></div>
+          <div class="pad">
+            <p class="tiny muted" style="margin-top: 8px">Blood report · 12 Dec 2026</p>
+            <p class="display" style="font-size: 26px; line-height: 1.15; margin-top: 4px">
+              3 worth a look,<br />15 looking good
+            </p>
+            <div class="card" style="margin-top: 16px">
+              <div class="row">
+                <span class="semi">LDL cholesterol</span>
+                <span class="small" style="color: var(--attention)">Above range</span>
+              </div>
+              <div class="gauge">
+                <i style="background: #cfe0d6"></i><i style="background: #a9c9b7"></i
+                ><i style="background: #ecc3b6"></i>
+                <span class="marker num" style="left: 84%">165</span>
+              </div>
+              <div class="row tiny muted num">
+                <span>Low</span><span>Optimal under 100 mg/dL</span><span>High</span>
+              </div>
+              <p class="small" style="margin-top: 12px">
+                <span class="semi">What it means.</span>
+                <span class="muted"
+                  >More cholesterol sits in your blood than is ideal. Food changes move it within
+                  weeks.</span
+                >
+              </p>
+              <p class="small" style="margin-top: 8px">
+                <span class="semi">What I'll do.</span>
+                <span class="muted"
+                  >Keep saturated fat under 12 g a day and track it with your meals.</span
+                >
+              </p>
+              <span class="cta" style="margin-top: 14px; padding: 12px">Add as a daily focus</span>
+            </div>
+            <div style="margin-top: 14px">
+              <div class="mini">
+                <span>HbA1c</span
+                ><span class="num" style="color: var(--warning)">6.1 % · prediabetes range</span>
+              </div>
+              <div class="mini">
+                <span>Vitamin D</span
+                ><span class="num" style="color: var(--attention)">18 ng/mL · low</span>
+              </div>
+              <div class="mini">
+                <span class="muted">15 more in range</span><span class="muted">›</span>
+              </div>
+            </div>
+            <p class="tiny muted" style="margin-top: 12px">
+              Not a diagnosis. Share with your doctor.
+            </p>
+          </div>
+        </div>
+        <figcaption>
+          <b>Report.</b> Summary first, then each flag with a gauge, plain words, and one action
+          that changes your daily targets.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ================= DESKTOP ================= -->
+    <section class="desk-wrap">
+      <div class="desk">
+        <div class="nav">
+          <div class="row" style="justify-content: flex-start; gap: 8px; margin-bottom: 22px">
+            <div class="orb"></div>
+            <span class="display" style="font-size: 18px">Hale</span>
+          </div>
+          <div class="cur">Today</div>
+          <div>Health</div>
+          <div>Me</div>
+        </div>
+        <div style="padding: 26px 28px">
+          <p class="tiny muted">Sunday, 20 Dec</p>
+          <p class="display" style="font-size: 28px">Good evening, Riya</p>
+          <div class="card" style="display: flex; gap: 12px; margin-top: 18px; max-width: 520px">
+            <div class="orb"></div>
+            <p class="small">
+              Protein's at <b class="semi num">36 g</b> of 100. A paneer dinner with curd adds about
+              25 g.
+            </p>
+          </div>
+          <div class="card small muted" style="margin-top: 14px; max-width: 520px">
+            920 of 1,500 kcal · 36 of 100 g protein · saturated fat 7 of 12 g. Same ring, timeline
+            and focus components as mobile, on a wider grid.
+          </div>
+        </div>
+        <div class="panel">
+          <div class="row" style="margin-bottom: 16px">
+            <span class="semi">Ask Hale</span><span class="muted">Esc</span>
+          </div>
+          <div class="bubble me">Can I have a samosa now?</div>
+          <div class="bubble">
+            Yes. You have 580 kcal left and one samosa is about 260. Add curd at dinner for protein.
+          </div>
+          <div style="margin-top: auto; display: flex; gap: 6px; flex-wrap: wrap">
+            <span class="pill">Log a samosa</span><span class="pill">Dinner ideas</span>
+          </div>
+        </div>
+      </div>
+      <p class="small muted" style="margin-top: 12px; text-align: center">
+        <b class="semi" style="color: var(--text)">Desktop.</b> The phone's bottom sheets become a
+        centred modal or this side panel. One component decides, screens don't.
+      </p>
+    </section>
+  </body>
+</html>
