@@ -3,7 +3,9 @@ import { z } from 'zod';
 /** Stable, machine-readable error codes. The app maps each one to designed copy. */
 export const ErrorCode = z.enum([
   'VALIDATION_FAILED',
+  'BAD_REQUEST',
   'UNAUTHENTICATED',
+  'FORBIDDEN',
   'NOT_FOUND',
   'CONFLICT',
   'RATE_LIMITED',
