@@ -149,3 +149,8 @@ export function retryPlan(state: CaptureState, hasRequest: boolean): RetryPlan {
   if (hasRequest) return 'rerun';
   return state.source === 'voice' ? 'listen' : 'none';
 }
+
+/** Above this, one meal is more often a portion slip (10 rotis for 1) than a real plate. */
+export const LARGE_MEAL_KCAL = 2500;
+
+export const isLargeMeal = (kcal: number): boolean => kcal > LARGE_MEAL_KCAL;

@@ -1,6 +1,6 @@
 import type { MealDraft, MealItem } from '@hale/contracts';
 import { describe, expect, it } from 'vitest';
-import { capture, closed, itemsToLog, retryPlan } from './capture';
+import { capture, closed, isLargeMeal, itemsToLog, retryPlan } from './capture';
 import type { CaptureState } from './capture';
 
 const roti: MealItem = {
@@ -131,5 +131,12 @@ describe('capture', () => {
     expect(retryPlan({ step: 'failed', source: 'photo', failure: 'other' }, false)).toBe('none');
     expect(retryPlan({ step: 'failed', source: 'text', failure: 'offline' }, true)).toBe('rerun');
     expect(retryPlan({ step: 'failed', source: 'photo', failure: 'ai_off' }, true)).toBe('none');
+  });
+});
+
+describe('isLargeMeal', () => {
+  it('asks for a second look only above 2,500 kcal', () => {
+    expect(isLargeMeal(2500)).toBe(false);
+    expect(isLargeMeal(2501)).toBe(true);
   });
 });

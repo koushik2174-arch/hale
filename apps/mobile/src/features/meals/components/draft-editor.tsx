@@ -1,12 +1,13 @@
 import { kcalRange, mealTotals } from '@hale/contracts';
 import type { MealSlot } from '@hale/contracts';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { formatNumber } from '@/shared/lib/format';
 import { colors, spacing } from '@/shared/theme';
 import { Button, ChoiceCard, Segmented, Text } from '@/shared/ui';
 import { copy } from '../copy';
 import type { MealCaptureApi } from '../hooks/use-meal-capture';
-import { itemsToLog } from '../model/capture';
+import { isLargeMeal, itemsToLog } from '../model/capture';
 import type { Editing } from '../model/capture';
 import { ItemRow } from './item-row';
 
@@ -17,6 +18,11 @@ export function DraftEditor({ capture, editing }: { capture: MealCaptureApi; edi
   const items = itemsToLog(editing);
   const range = kcalRange(items);
   const totals = mealTotals(items);
+  // A very large meal is usually a portion slip: one extra look before it counts. Any change to
+  // the portions changes the total, which asks again.
+  const [lookedAtKcal, setLookedAtKcal] = useState<number | null>(null);
+  const large = isLargeMeal(totals.kcal);
+  const checking = large && lookedAtKcal === totals.kcal;
 
   return (
     <View style={{ gap: spacing.lg }}>
@@ -126,11 +132,20 @@ export function DraftEditor({ capture, editing }: { capture: MealCaptureApi; edi
           {copy.editing.logFailed}
         </Text>
       ) : null}
+      {checking ? (
+        <Text variant="callout" color="warning" accessibilityLiveRegion="polite">
+          {copy.editing.largeMeal(formatNumber(totals.kcal))}
+        </Text>
+      ) : null}
       {items.length > 0 ? (
         <Button
-          title={copy.editing.log(copy.slots[editing.slot])}
+          title={checking ? copy.editing.logAnyway : copy.editing.log(copy.slots[editing.slot])}
           loading={capture.logging}
           onPress={() => {
+            if (large && !checking) {
+              setLookedAtKcal(totals.kcal);
+              return;
+            }
             capture.submit(editing);
           }}
         />

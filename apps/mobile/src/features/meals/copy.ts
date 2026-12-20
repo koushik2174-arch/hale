@@ -95,6 +95,9 @@ export const copy = {
     empty: 'Nothing left to log. Add something by typing it.',
     log: (slot: string) => `Log ${slot.toLowerCase()}`,
     logFailed: 'Couldn’t log that. Your meal is still here, so try again.',
+    largeMeal: (kcal: string) =>
+      `That’s ${kcal} kcal in one meal. Check the portions, or log it as it is.`,
+    logAnyway: 'Log it as it is',
   },
   portion: (quantity: string, unit: PortionUnit, n: number) =>
     `${quantity} ${UNIT[unit][n === 1 ? 0 : 1]}`,
