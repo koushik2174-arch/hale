@@ -3,7 +3,7 @@ import { CLOCK } from '../../../shared/application/clock';
 import type { Clock } from '../../../shared/application/clock';
 import { NotFoundError } from '../../../shared/domain/domain-error';
 import { assertLoggable, withCatalogTruth } from '../domain/meal';
-import type { Meal, MealEntry } from '../domain/meal';
+import type { DayTotal, Meal, MealEntry } from '../domain/meal';
 import { MEAL_REPOSITORY } from './ports';
 import type { MealRepository } from './ports';
 
@@ -40,5 +40,9 @@ export class MealLog {
 
   forDay(userId: string, localDate: string): Promise<Meal[]> {
     return this.meals.listForDay(userId, localDate);
+  }
+
+  totalsByDay(userId: string, from: string, to: string): Promise<DayTotal[]> {
+    return this.meals.totalsByDay(userId, from, to);
   }
 }

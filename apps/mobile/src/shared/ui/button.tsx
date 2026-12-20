@@ -18,6 +18,8 @@ export interface ButtonProps {
   loading?: boolean;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
+  /** When the visible title alone is ambiguous on a screen ("Log", "Remove"). */
+  accessibilityLabel?: string;
 }
 
 /** Pill-shaped action. One primary per screen. */
@@ -28,13 +30,14 @@ export function Button({
   loading = false,
   disabled = false,
   style,
+  accessibilityLabel,
 }: ButtonProps) {
   const v = variants[variant];
   const inactive = disabled || loading;
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
       onPress={onPress}

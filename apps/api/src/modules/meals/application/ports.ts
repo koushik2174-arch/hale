@@ -1,4 +1,4 @@
-import type { Meal, MealEntry } from '../domain/meal';
+import type { DayTotal, Meal, MealEntry } from '../domain/meal';
 import type { Recognition } from '../domain/recognition';
 
 export interface MediaInput {
@@ -25,5 +25,7 @@ export interface MealRepository {
   replace(userId: string, mealId: string, entry: MealEntry): Promise<Meal | null>;
   remove(userId: string, mealId: string): Promise<boolean>;
   listForDay(userId: string, localDate: string): Promise<Meal[]>;
+  /** One row per day that has meals, oldest first, both ends included. */
+  totalsByDay(userId: string, from: string, to: string): Promise<DayTotal[]>;
 }
 export const MEAL_REPOSITORY = Symbol('MEAL_REPOSITORY');

@@ -8,7 +8,7 @@ import { ConflictError } from '../../../shared/domain/domain-error';
 import { PrismaService } from '../../../shared/infrastructure/database/prisma.service';
 import type { MealRepository } from '../application/ports';
 import { totalsOf } from '../domain/meal-item';
-import type { Meal, MealEntry } from '../domain/meal';
+import type { DayTotal, Meal, MealEntry } from '../domain/meal';
 
 /** Items are stored as JSON and read back through the API's own schema. */
 const StoredItems = z.array(MealItemContract);
@@ -124,5 +124,21 @@ export class PrismaMealRepository implements MealRepository {
       orderBy: { loggedAt: 'asc' },
     });
     return rows.map(toMeal);
+  }
+
+  async totalsByDay(userId: string, from: string, to: string): Promise<DayTotal[]> {
+    const rows = await this.prisma.meal.groupBy({
+      by: ['localDate'],
+      where: { userId, localDate: { gte: asDate(from), lte: asDate(to) } },
+      _sum: { kcal: true, proteinG: true },
+      _count: { _all: true },
+      orderBy: { localDate: 'asc' },
+    });
+    return rows.map((row) => ({
+      localDate: row.localDate.toISOString().slice(0, 10),
+      kcal: row._sum.kcal ?? 0,
+      proteinG: Math.round((row._sum.proteinG ?? 0) * 10) / 10,
+      meals: row._count._all,
+    }));
   }
 }

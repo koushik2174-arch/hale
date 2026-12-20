@@ -8,6 +8,7 @@ import { HealthModule } from './health/health.module';
 import { AccessTokenGuard, IdentityModule } from './modules/identity';
 import { MealsModule } from './modules/meals';
 import { ProfileModule } from './modules/profile';
+import { TodayModule } from './modules/today';
 import { ProblemDetailsFilter } from './shared/http/problem-details.filter';
 import { CoreModule } from './shared/infrastructure/core.module';
 import { DatabaseModule } from './shared/infrastructure/database/database.module';
@@ -54,6 +55,7 @@ function pathOnly(url: string | undefined): string {
     IdentityModule,
     ProfileModule,
     MealsModule,
+    TodayModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ProblemDetailsFilter },

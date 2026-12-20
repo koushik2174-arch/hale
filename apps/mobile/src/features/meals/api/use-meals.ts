@@ -1,5 +1,5 @@
 import { MealDraft, Meal } from '@hale/contracts';
-import type { AnalyzeMealRequest, LogMealRequest } from '@hale/contracts';
+import type { AnalyzeMealRequest, LogMealRequest, Today } from '@hale/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { useAccessToken } from '@/features/session';
@@ -72,14 +72,21 @@ export function useRemoveMeal(localDate: string) {
     // Gone from the list at once; put back if the server says no.
     onMutate: async (mealId) => {
       await client.cancelQueries({ queryKey: mealsKey(localDate) });
+      await client.cancelQueries({ queryKey: ['today'] });
       const previous = client.getQueryData<Meal[]>(mealsKey(localDate));
+      const previousToday = client.getQueriesData<Today>({ queryKey: ['today'] });
       client.setQueryData<Meal[]>(mealsKey(localDate), (meals) =>
         meals?.filter((m) => m.id !== mealId),
       );
-      return { previous };
+      // Today shows the same meals: drop it there too, totals follow on the refetch.
+      client.setQueriesData<Today>({ queryKey: ['today'] }, (today) =>
+        today ? { ...today, meals: today.meals.filter((m) => m.id !== mealId) } : today,
+      );
+      return { previous, previousToday };
     },
     onError: (_error, _mealId, context) => {
       client.setQueryData(mealsKey(localDate), context?.previous);
+      for (const [key, data] of context?.previousToday ?? []) client.setQueryData(key, data);
     },
     onSettled: () => {
       void client.invalidateQueries({ queryKey: mealsKey(localDate) });

@@ -41,7 +41,11 @@ function typedSoFar(state: CaptureState, last: AnalyzeMealRequest | null): strin
  * and logging. Each open of the sheet is a session; results that arrive after it closed are
  * dropped, so a slow answer can never reopen the sheet or log the wrong meal.
  */
-export function useMealCapture() {
+/**
+ * `logDate`: the day a new meal is filed under. Today passes its own date (the person's plan
+ * timezone) so logging and the home view agree; without it the device's date is used.
+ */
+export function useMealCapture({ logDate = null }: { logDate?: string | null } = {}) {
   const [state, dispatch] = useReducer(capture, closed);
   const [notice, setNotice] = useState<CaptureNotice | null>(null);
   const [estimated, setEstimated] = useState(false);
@@ -51,6 +55,8 @@ export function useMealCapture() {
   const lastRequest = useRef<AnalyzeMealRequest | null>(null);
   const attemptKey = useRef(newAttemptKey());
   const autoStop = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Set when logging was started for a particular meal ("Log lunch"), else the time decides. */
+  const slotHint = useRef<MealSlot | null>(null);
   const analyze = useAnalyzeMeal();
   const log = useLogMeal();
 
@@ -87,8 +93,8 @@ export function useMealCapture() {
           type: 'drafted',
           source,
           draft,
-          slot: slotForTime(now),
-          localDate: localToday(now),
+          slot: slotHint.current ?? slotForTime(now),
+          localDate: logDate ?? localToday(now),
         });
       },
       onError: (error) => {
@@ -97,7 +103,8 @@ export function useMealCapture() {
     });
   };
 
-  const snap = async (source: PhotoSource) => {
+  const snap = async (source: PhotoSource, slot: MealSlot | null = null) => {
+    slotHint.current = slot;
     setNotice(null);
     const id = session.current;
     try {
@@ -151,6 +158,7 @@ export function useMealCapture() {
 
   const close = () => {
     session.current++;
+    slotHint.current = null;
     clearTimer();
     void voice.cancel();
     analyze.reset();
@@ -209,7 +217,7 @@ export function useMealCapture() {
     estimating: analyze.isPending && state.step === 'editing',
     logging: log.isPending,
     logFailed: log.isError,
-    snap: (source: PhotoSource) => void snap(source),
+    snap: (source: PhotoSource, slot?: MealSlot) => void snap(source, slot ?? null),
     listen: () => void listen(),
     stopListening: () => void stopListening(),
     close,

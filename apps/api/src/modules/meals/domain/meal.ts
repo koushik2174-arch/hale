@@ -33,6 +33,14 @@ export function withCatalogTruth(items: readonly MealItem[]): MealItem[] {
   });
 }
 
+/** What one day added up to: enough for a week strip and a streak. */
+export interface DayTotal {
+  localDate: string;
+  kcal: number;
+  proteinG: number;
+  meals: number;
+}
+
 /** How far back a meal can be logged; older days are history, not a log. */
 export const MAX_DAYS_BACK = 30;
 
