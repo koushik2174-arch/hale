@@ -1,14 +1,2 @@
-import { DomainError } from '../../../shared/domain/domain-error';
-
-/** The AI could not be reached, is rate-limited, or kept returning unusable output. */
-export class AiUnavailableError extends DomainError {
-  readonly code = 'AI_UNAVAILABLE';
-
-  constructor(
-    message: string,
-    /** Worth one more try: a rate limit or a malformed reply, not a timeout. */
-    readonly retryable = false,
-  ) {
-    super(message);
-  }
-}
+// Raised by any module that talks to an AI; re-exported so meals code reads from its domain.
+export { AiUnavailableError } from '../../../shared/domain/ai-unavailable-error';

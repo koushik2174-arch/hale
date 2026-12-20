@@ -1,7 +1,8 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
 import { APP_CONFIG } from '../../../config/config.module';
-import type { AppConfig } from '../../../config/env';
+import { GeminiClient } from '../../../shared/infrastructure/ai/gemini-client';
+import type { GeminiConfig, GeminiPart } from '../../../shared/infrastructure/ai/gemini-client';
 import type { FoodRecognizer, MediaInput } from '../application/ports';
 import { AiUnavailableError } from '../domain/errors';
 import { PORTION_UNITS } from '../domain/food-catalog';
@@ -101,28 +102,6 @@ tell (e.g. "Ghee on the roti?" with options and the kcal each adds). Otherwise q
 If there is no food, set problem to "not_food"; if it is too dark or blurry to tell, "unclear".
 Never guess about people, places or anything other than the food.`;
 
-const GeminiResponse = z.object({
-  candidates: z
-    .array(
-      z.object({
-        content: z.object({ parts: z.array(z.object({ text: z.string().optional() })) }),
-      }),
-    )
-    .min(1),
-});
-
-/** The provider couldn't read the media: shown to the person as "unclear", not an outage. */
-const UNREADABLE = Symbol('UNREADABLE');
-
-/** Only the error reason is read from a 400 body; the body itself is never logged. */
-const GeminiError = z.object({
-  error: z.object({
-    details: z.array(z.object({ reason: z.string().optional() })).optional(),
-  }),
-});
-
-type Part = { text: string } | { inline_data: { mime_type: string; data: string } };
-
 /**
  * Food recognition with Gemini's REST API (no SDK: one fetch keeps the bundle and the surface
  * small). Only media and food words are sent; never names, phone numbers or profile data.
@@ -131,10 +110,11 @@ type Part = { text: string } | { inline_data: { mime_type: string; data: string 
 export class GeminiFoodRecognizer implements FoodRecognizer {
   private readonly logger = new Logger(GeminiFoodRecognizer.name);
 
-  constructor(
-    @Inject(APP_CONFIG)
-    private readonly config: Pick<AppConfig, 'GEMINI_API_KEY' | 'GEMINI_MODEL' | 'AI_TIMEOUT_MS'>,
-  ) {}
+  private readonly gemini: GeminiClient;
+
+  constructor(@Inject(APP_CONFIG) config: GeminiConfig) {
+    this.gemini = new GeminiClient(config);
+  }
 
   fromPhoto(photo: MediaInput): Promise<Recognition> {
     return this.recognize(true, [
@@ -161,68 +141,22 @@ export class GeminiFoodRecognizer implements FoodRecognizer {
   }
 
   /** `media`: a 400 can then mean the photo or recording itself couldn't be read. */
-  private async recognize(media: boolean, parts: Part[]): Promise<Recognition> {
-    const reply = await this.call(media, parts);
-    if (reply === UNREADABLE) {
+  private async recognize(media: boolean, parts: GeminiPart[]): Promise<Recognition> {
+    const reply = await this.gemini.generateJson({
+      system: INSTRUCTIONS,
+      parts,
+      responseSchema: RESPONSE_SCHEMA,
+      temperature: 0.2,
+      media,
+    });
+    if (reply.kind === 'unreadable') {
       return { foods: [], question: null, problem: 'unclear', transcript: null };
     }
-    const parsed = ModelReply.safeParse(reply);
+    const parsed = ModelReply.safeParse(reply.value);
     if (parsed.success) return toRecognition(parsed.data);
     this.logger.warn({ issues: parsed.error.issues.length }, 'unusable model reply');
     throw new AiUnavailableError('The AI returned something unusable', true);
   }
-
-  private async call(media: boolean, parts: Part[]): Promise<unknown> {
-    // The key may be unset only in the Null Object's place; never sent empty.
-    if (!this.config.GEMINI_API_KEY) throw new AiUnavailableError('No AI key is configured');
-    const { GEMINI_API_KEY, GEMINI_MODEL, AI_TIMEOUT_MS } = this.config;
-    let response: Response;
-    try {
-      response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`,
-        {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: INSTRUCTIONS }] },
-            contents: [{ role: 'user', parts }],
-            generationConfig: {
-              temperature: 0.2,
-              responseMimeType: 'application/json',
-              responseSchema: RESPONSE_SCHEMA,
-            },
-          }),
-          signal: AbortSignal.timeout(AI_TIMEOUT_MS),
-        },
-      );
-    } catch (error) {
-      this.logger.warn({ err: error }, 'AI request failed');
-      throw new AiUnavailableError('The AI did not answer in time');
-    }
-    if (!response.ok) {
-      // Log the status only: error bodies can echo the request.
-      this.logger.warn({ status: response.status }, 'AI request rejected');
-      // A 400 on media means the photo or recording couldn't be read, unless the key is bad.
-      if (response.status === 400 && media && !(await isKeyProblem(response))) return UNREADABLE;
-      if (response.status === 429) throw new AiUnavailableError('The AI is busy right now', true);
-      throw new AiUnavailableError('The AI is unavailable');
-    }
-    const body = GeminiResponse.safeParse(await response.json().catch(() => null));
-    const text = body.success ? body.data.candidates[0]?.content.parts[0]?.text : undefined;
-    if (!text) return null;
-    try {
-      return JSON.parse(text);
-    } catch {
-      return null;
-    }
-  }
-}
-
-async function isKeyProblem(response: Response): Promise<boolean> {
-  const body = GeminiError.safeParse(await response.json().catch(() => null));
-  return (
-    body.success && (body.data.error.details ?? []).some((d) => d.reason === 'API_KEY_INVALID')
-  );
 }
 
 function toRecognition(reply: ModelReply): Recognition {

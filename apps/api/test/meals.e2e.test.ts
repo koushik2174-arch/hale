@@ -52,7 +52,7 @@ describe('meals', () => {
       payload: { kind: 'photo', imageBase64: 'aW1n', mimeType: 'image/jpeg' },
     });
     expect(response.statusCode).toBe(503);
-    expect(response.json()).toMatchObject({ code: 'AI_UNAVAILABLE' });
+    expect(response.json()).toMatchObject({ code: 'AI_OFF' });
   });
 
   it('logs once per idempotency key, lists the day, edits and deletes', async () => {

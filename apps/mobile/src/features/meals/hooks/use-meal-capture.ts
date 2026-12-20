@@ -25,7 +25,7 @@ function failureOf(error: unknown): CaptureFailure {
   if (!(error instanceof ApiError)) return 'other';
   if (error.kind === 'offline') return 'offline';
   if (error.kind === 'timeout') return 'too_long';
-  return error.code === 'AI_UNAVAILABLE' ? 'ai_off' : 'other';
+  return error.code === 'AI_OFF' ? 'ai_off' : 'other';
 }
 
 /** What to prefill when switching to typing: what was heard, or what was typed before. */

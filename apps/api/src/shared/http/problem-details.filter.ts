@@ -13,6 +13,7 @@ const STATUS_BY_CODE: Readonly<Record<ErrorCode, number>> = {
   CONFLICT: HttpStatus.CONFLICT,
   RATE_LIMITED: HttpStatus.TOO_MANY_REQUESTS,
   AI_UNAVAILABLE: HttpStatus.SERVICE_UNAVAILABLE,
+  AI_OFF: HttpStatus.SERVICE_UNAVAILABLE,
   INTERNAL: HttpStatus.INTERNAL_SERVER_ERROR,
 };
 
@@ -82,7 +83,12 @@ export class ProblemDetailsFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
     const reply = host.switchToHttp().getResponse<FastifyReply>();
     const problem = toProblem(exception);
-    if (problem.status >= 500) this.logger.error({ err: describeForLog(exception) }, problem.title);
+    // Known domain outcomes (AI off or busy) are expected states, not incidents: no stack.
+    if (exception instanceof DomainError && problem.status >= 500) {
+      this.logger.warn({ code: exception.code }, problem.title);
+    } else if (problem.status >= 500) {
+      this.logger.error({ err: describeForLog(exception) }, problem.title);
+    }
     void reply
       .status(problem.status)
       .header('content-type', 'application/problem+json')

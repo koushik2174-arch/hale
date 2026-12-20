@@ -11,7 +11,7 @@ import type { Recognition } from '../domain/recognition';
 @Injectable()
 export class UnavailableFoodRecognizer implements FoodRecognizer {
   private off(): Promise<Recognition> {
-    return Promise.reject(new AiUnavailableError('Photo and voice logging are switched off'));
+    return Promise.reject(AiUnavailableError.off('Photo and voice logging are switched off'));
   }
 
   fromPhoto(): Promise<Recognition> {

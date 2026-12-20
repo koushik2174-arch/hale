@@ -10,6 +10,8 @@ export const ErrorCode = z.enum([
   'CONFLICT',
   'RATE_LIMITED',
   'AI_UNAVAILABLE',
+  /** No AI is configured on this server: permanent, never worth retrying. */
+  'AI_OFF',
   'INTERNAL',
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
