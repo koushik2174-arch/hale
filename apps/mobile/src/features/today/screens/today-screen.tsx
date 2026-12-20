@@ -1,14 +1,13 @@
 import type { MealSlot } from '@hale/contracts';
 import { useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
-import { sessionCopy, useSessionStore } from '@/features/session';
 import { AskSheet } from '@/features/assistant';
 import { NudgeOffer, useNudges } from '@/features/nudges';
 import { CaptureDock, CaptureSheet, DEFAULT_PHOTO_SOURCE, useMealCapture } from '@/features/meals';
 import { ApiError } from '@/shared/lib/api-error';
 import { formatShortDate, localToday } from '@/shared/lib/format';
 import { colors, radius, spacing } from '@/shared/theme';
-import { Button, Screen, Text } from '@/shared/ui';
+import { Button, Screen, Text, useBreakpoint } from '@/shared/ui';
 import { useToday } from '../api/use-today';
 import { copy } from '../copy';
 import { BriefCard } from '../components/brief-card';
@@ -37,7 +36,8 @@ export function TodayScreen() {
   const today = useToday(date);
   // The current week stays put while looking back inside it; only older days move the strip.
   const home = useToday(null);
-  const signOut = useSessionStore((s) => s.signOut);
+  // Desktop: the day's numbers on the left, the meals beside them, no scrolling between.
+  const twoColumn = useBreakpoint() === 'desktop';
   const view = today.data;
   // Paused means the query knows there's no network; it never errors in that case.
   const offline =
@@ -65,7 +65,7 @@ export function TodayScreen() {
       : undefined;
 
   return (
-    <Screen edges={['top']}>
+    <Screen edges={['top']} maxWidth={twoColumn ? 1040 : undefined}>
       <ScrollView
         contentContainerStyle={{ gap: spacing.xl, paddingVertical: spacing.lg }}
         refreshControl={
@@ -136,25 +136,33 @@ export function TodayScreen() {
               <NudgeOffer onAccept={() => void nudges.accept()} onDecline={nudges.decline} />
             ) : null}
 
-            <Rings
-              kcal={view.eaten.kcal}
-              kcalTarget={view.targets.kcal}
-              proteinG={view.eaten.proteinG}
-              proteinTarget={view.targets.proteinG}
-            />
-
-            <FocusBars focus={view.focus} />
-
-            <MealTimeline
-              localDate={view.localDate}
-              meals={view.meals}
-              canLog={isToday}
-              onLog={logFor}
-            />
+            <View
+              style={
+                twoColumn
+                  ? { flexDirection: 'row', gap: spacing.xxl, alignItems: 'flex-start' }
+                  : { gap: spacing.xl }
+              }
+            >
+              <View style={{ gap: spacing.xl, flex: twoColumn ? 1 : undefined }}>
+                <Rings
+                  kcal={view.eaten.kcal}
+                  kcalTarget={view.targets.kcal}
+                  proteinG={view.eaten.proteinG}
+                  proteinTarget={view.targets.proteinG}
+                />
+                <FocusBars focus={view.focus} />
+              </View>
+              <View style={{ flex: twoColumn ? 1 : undefined }}>
+                <MealTimeline
+                  localDate={view.localDate}
+                  meals={view.meals}
+                  canLog={isToday}
+                  onLog={logFor}
+                />
+              </View>
+            </View>
           </>
         ) : null}
-        {/* Until the Me screen lands (step 8), signing out lives at the foot of Today. */}
-        <Button title={sessionCopy.home.signOut} variant="quiet" onPress={() => void signOut()} />
       </ScrollView>
 
       {isToday || (!view && !failed) ? (

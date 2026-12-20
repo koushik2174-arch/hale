@@ -3,7 +3,16 @@ import { colors } from '@/shared/theme';
 import type { ColorToken } from '@/shared/theme';
 
 export type IconName =
-  'camera' | 'mic' | 'keyboard' | 'minus' | 'plus' | 'close' | 'today' | 'health' | 'document';
+  | 'camera'
+  | 'mic'
+  | 'keyboard'
+  | 'minus'
+  | 'plus'
+  | 'close'
+  | 'today'
+  | 'health'
+  | 'document'
+  | 'me';
 
 export interface IconProps {
   name: IconName;
@@ -59,6 +68,12 @@ export function Icon({ name, size = 22, color = 'text' }: IconProps) {
         </>
       ) : null}
       {name === 'health' ? <Path d="M3.5 12h4l2-5 4 10 2-5h5" {...common} /> : null}
+      {name === 'me' ? (
+        <>
+          <Circle cx={12} cy={8.5} r={3.5} {...common} />
+          <Path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" {...common} />
+        </>
+      ) : null}
       {name === 'document' ? (
         <>
           <Path

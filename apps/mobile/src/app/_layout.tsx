@@ -18,6 +18,7 @@ import {
   queryPersister,
   shouldPersistQuery,
 } from '@/shared/lib/query-client';
+import { installFocusRing } from '@/shared/lib/focus-ring';
 import { routeArea } from '@/shared/lib/route-access';
 import { colors } from '@/shared/theme';
 
@@ -63,6 +64,8 @@ export default function RootLayout() {
     void hydrate();
   }, [hydrate]);
 
+  // Keyboard users on the web get a visible focus ring.
+  useEffect(installFocusRing, []);
   // Per-person answers on this device go when the person signs out.
   useEffect(() => onSignOut(clearOnboarding), []);
   // Reminders belong to the person who turned them on.

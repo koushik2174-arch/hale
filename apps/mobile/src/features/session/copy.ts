@@ -1,7 +1,6 @@
 /** Every string the session feature shows. See CLAUDE.md for the copy rules. */
 export const copy = {
   brand: 'Hale',
-  home: { title: 'Signed in', signOut: 'Sign out' },
   phone: {
     title: 'What’s your number?',
     body: 'It keeps your plan with you on any device. No code to wait for.',

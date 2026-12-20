@@ -6,7 +6,7 @@ export interface Nudge {
 }
 
 /** When a forgotten main meal gets one reminder, in the device's local time. */
-const NUDGE_AT: Readonly<Record<Nudge['slot'], { hour: number; minute: number }>> = {
+export const NUDGE_AT: Readonly<Record<Nudge['slot'], { hour: number; minute: number }>> = {
   lunch: { hour: 14, minute: 30 },
   dinner: { hour: 21, minute: 30 },
 };
