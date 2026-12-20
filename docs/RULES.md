@@ -35,6 +35,8 @@ src/shared/theme/     tokens — the only place a hex value may appear
 src/shared/lib/       http client, storage, haptics, permissions
 ```
 
+- Inside a feature, imports are relative (`./`, `../`). Across folders, use the `@/` alias; another
+  feature only as `@/features/<name>` (its `index.ts`). Lint enforces all three.
 - Components don't fetch; hooks do. Screens compose hooks and components.
 - Server state = TanStack Query. Client state = small Zustand stores. No prop drilling past two levels.
 - Platform differences sit behind one component or function (`AdaptiveSheet`, `tokenStorage`), never as
