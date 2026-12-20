@@ -1,14 +1,13 @@
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
-import { KeyboardStickyView } from 'react-native-keyboard-controller';
+import { View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSavePlan } from '@/features/plan';
 import { useSessionStore } from '@/features/session';
 import { ApiError } from '@/shared/lib/api-error';
 import { deviceTimezone } from '@/shared/lib/format';
 import { haptics } from '@/shared/lib/haptics';
-import { Button, ProgressBar, Screen, Text } from '@/shared/ui';
+import { Button, KeyboardForm, ProgressBar, Screen, Text } from '@/shared/ui';
 import { spacing } from '@/shared/theme';
 import { AboutStep } from '../components/about-step';
 import { ActivityStep } from '../components/activity-step';
@@ -154,50 +153,48 @@ export function OnboardingScreen() {
           label={copy.stepOf(index + 1, steps.length)}
         />
       </View>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
+      <KeyboardForm
         contentContainerStyle={{ paddingTop: spacing.xxl, paddingBottom: spacing.xxl }}
-        showsVerticalScrollIndicator={false}
+        footer={
+          <View style={{ gap: spacing.sm, paddingBottom: spacing.md, paddingTop: spacing.xs }}>
+            {incomplete ? (
+              <Text variant="callout" color="attention" accessibilityLiveRegion="polite">
+                {copy.errors.incomplete}
+              </Text>
+            ) : null}
+            {save.isError ? (
+              <Text variant="callout" color="attention" accessibilityLiveRegion="polite">
+                {saveErrorMessage(save.error)}
+              </Text>
+            ) : null}
+            <Button
+              title={
+                isLast
+                  ? copy.finish
+                  : step === 'why' && !draft.why.trim()
+                    ? copy.why.skip
+                    : copy.continue
+              }
+              onPress={next}
+              loading={save.isPending}
+              disabled={problem?.kind === 'incomplete'}
+            />
+            {index === 0 ? (
+              <Button
+                title={copy.notYou}
+                variant="quiet"
+                onPress={() => {
+                  void signOut();
+                }}
+              />
+            ) : null}
+          </View>
+        }
       >
         <Animated.View key={step} entering={FadeIn.duration(200)} exiting={FadeOut.duration(120)}>
           <StepView draft={draft} update={update} fieldError={fieldError} next={next} />
         </Animated.View>
-      </ScrollView>
-      <KeyboardStickyView offset={{ opened: spacing.md }}>
-        <View style={{ gap: spacing.sm, paddingBottom: spacing.md, paddingTop: spacing.xs }}>
-          {incomplete ? (
-            <Text variant="callout" color="attention" accessibilityLiveRegion="polite">
-              {copy.errors.incomplete}
-            </Text>
-          ) : null}
-          {save.isError ? (
-            <Text variant="callout" color="attention" accessibilityLiveRegion="polite">
-              {saveErrorMessage(save.error)}
-            </Text>
-          ) : null}
-          <Button
-            title={
-              isLast
-                ? copy.finish
-                : step === 'why' && !draft.why.trim()
-                  ? copy.why.skip
-                  : copy.continue
-            }
-            onPress={next}
-            loading={save.isPending}
-            disabled={problem?.kind === 'incomplete'}
-          />
-          {index === 0 ? (
-            <Button
-              title={copy.notYou}
-              variant="quiet"
-              onPress={() => {
-                void signOut();
-              }}
-            />
-          ) : null}
-        </View>
-      </KeyboardStickyView>
+      </KeyboardForm>
     </Screen>
   );
 }

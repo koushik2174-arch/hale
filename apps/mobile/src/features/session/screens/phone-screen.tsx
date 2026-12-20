@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { KeyboardStickyView } from 'react-native-keyboard-controller';
 import { ApiError } from '@/shared/lib/api-error';
 import { haptics } from '@/shared/lib/haptics';
-import { Button, Screen, Text, TextField } from '@/shared/ui';
+import { Button, KeyboardForm, Screen, Text, TextField } from '@/shared/ui';
 import { spacing } from '@/shared/theme';
 import { useIdentify } from '../api/use-identify';
 import { copy } from '../copy';
@@ -42,7 +41,21 @@ export function PhoneScreen() {
 
   return (
     <Screen>
-      <View style={{ flex: 1, paddingTop: spacing.xxxl, gap: spacing.xxl }}>
+      <KeyboardForm
+        contentContainerStyle={{
+          paddingTop: spacing.xxxl,
+          gap: spacing.xxl,
+          paddingBottom: spacing.xl,
+        }}
+        footer={
+          <View style={{ gap: spacing.sm, paddingBottom: spacing.md }}>
+            <Button title={copy.phone.continue} onPress={submit} loading={identify.isPending} />
+            <Text variant="caption" color="textMuted" style={{ textAlign: 'center' }}>
+              {copy.phone.demoNote}
+            </Text>
+          </View>
+        }
+      >
         <Text variant="bodyStrong" color="primary">
           {copy.brand}
         </Text>
@@ -77,15 +90,7 @@ export function PhoneScreen() {
         <Text variant="caption" color="textMuted">
           {copy.phone.privacy}
         </Text>
-      </View>
-      <KeyboardStickyView offset={{ opened: spacing.md }}>
-        <View style={{ gap: spacing.sm, paddingBottom: spacing.md }}>
-          <Button title={copy.phone.continue} onPress={submit} loading={identify.isPending} />
-          <Text variant="caption" color="textMuted" style={{ textAlign: 'center' }}>
-            {copy.phone.demoNote}
-          </Text>
-        </View>
-      </KeyboardStickyView>
+      </KeyboardForm>
     </Screen>
   );
 }

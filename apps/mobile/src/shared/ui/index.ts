@@ -2,6 +2,8 @@ export { AdaptiveSheet } from './adaptive-sheet';
 export type { AdaptiveSheetProps } from './adaptive-sheet';
 export { Button } from './button';
 export type { ButtonProps } from './button';
+export { KeyboardForm } from './keyboard-form';
+export type { KeyboardFormProps } from './keyboard-form';
 export { PressableScale } from './pressable-scale';
 export { Screen } from './screen';
 export { Text } from './text';
