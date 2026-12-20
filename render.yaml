@@ -33,7 +33,7 @@ services:
       # Placeholder that satisfies the production guard in env.ts; native apps send no Origin.
       # Replace with the web app's URL when a web build is deployed.
       - key: CORS_ORIGINS
-        value: https://hale-api.onrender.com
+        value: https://hale-api-cyl9.onrender.com
       - key: JWT_SECRET
         generateValue: true
       - key: DATABASE_URL
