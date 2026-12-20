@@ -19,6 +19,8 @@ export interface OrbProps {
   /** What screen readers announce, from the caller's copy (e.g. "Hale", "Hale is thinking"). */
   label: string;
   size?: number;
+  /** Hide from screen readers when text beside the orb already says what's happening. */
+  decorative?: boolean;
   state?: OrbState;
 }
 
@@ -29,7 +31,7 @@ const SINE = Easing.inOut(Easing.sin);
  * A sage seed with a marigold light inside. Idle breathes over 4 s; thinking swirls the light
  * every 1.2 s; done settles. The only gradient the app is allowed.
  */
-export function Orb({ label, size = 40, state = 'idle' }: OrbProps) {
+export function Orb({ label, size = 40, state = 'idle', decorative = false }: OrbProps) {
   const reduceMotion = useReducedMotion();
   const breath = useSharedValue(1);
   const spin = useSharedValue(0);
@@ -71,9 +73,11 @@ export function Orb({ label, size = 40, state = 'idle' }: OrbProps) {
   return (
     <View
       style={{ width: size, height: size }}
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={label}
+      accessible={!decorative}
+      accessibilityElementsHidden={decorative}
+      importantForAccessibility={decorative ? 'no-hide-descendants' : 'auto'}
+      accessibilityRole={decorative ? undefined : 'image'}
+      accessibilityLabel={decorative ? undefined : label}
     >
       <Animated.View style={[{ width: size, height: size }, body]}>
         <Svg width={size} height={size}>

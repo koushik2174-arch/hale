@@ -17,3 +17,5 @@ export type { ChoiceCardProps } from './choice-card';
 export { ProgressBar } from './progress-bar';
 export { Segmented } from './segmented';
 export type { SegmentedProps } from './segmented';
+export { Icon } from './icon';
+export type { IconName, IconProps } from './icon';

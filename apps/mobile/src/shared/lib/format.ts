@@ -16,3 +16,9 @@ export function formatShortDate(localDate: string, now: Date = new Date()): stri
 
 /** The device's IANA timezone, e.g. "Asia/Kolkata". */
 export const deviceTimezone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+/** The device's calendar day as YYYY-MM-DD: the day a meal eaten now belongs to. */
+export function localToday(now: Date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${String(now.getFullYear())}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}

@@ -11,6 +11,8 @@ import { motion } from '@/shared/theme';
 
 export interface PressableScaleProps extends Omit<PressableProps, 'style' | 'children'> {
   style?: StyleProp<ViewStyle>;
+  /** Layout in the parent (flex, alignSelf); `style` styles the surface that scales. */
+  containerStyle?: StyleProp<ViewStyle>;
   children: React.ReactNode;
 }
 
@@ -19,6 +21,7 @@ const PRESS = { duration: motion.pressMs, easing: Easing.bezier(...motion.easeOu
 /** Press feedback for every tappable surface: 120 ms, 3 % scale, on the UI thread. */
 export function PressableScale({
   style,
+  containerStyle,
   children,
   disabled,
   onPressIn,
@@ -32,6 +35,7 @@ export function PressableScale({
   return (
     <Pressable
       {...rest}
+      style={containerStyle}
       disabled={disabled}
       hitSlop={8}
       pressRetentionOffset={16}
