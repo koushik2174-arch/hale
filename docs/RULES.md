@@ -69,6 +69,8 @@ src/shared/lib/       http client, storage, haptics, permissions
 
 ## 5. Testing
 
+- Test runner is Vitest everywhere (the contracts package is ESM-only, which Jest handles poorly).
+
 - Unit: calculators, resolvers, unit conversion, insight rules, streaks, AI-output parsing.
 - API e2e: auth, meals, today, reports — with a fake AI provider. No live AI calls in CI.
 - Mobile: unit tests for pure model code; component tests for key states where cheap.

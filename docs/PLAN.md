@@ -91,7 +91,7 @@ Labels are drafts. All copy lives in a per-feature `copy.ts`. Voice: 20 words at
   - 3 first habits, each with a reason.
   - The plan stays editable.
 - **Guards:**
-  - Under 18 or pregnant → gentle stop with a doctor note.
+  - Under 18 or pregnant → gentle stop with a doctor note. Age is also enforced by the API; pregnancy is screened in the app only and never sent or stored.
   - Target BMI under 18.5 is refused.
   - Calories never go below 1,200 (women) / 1,500 (men).
 
