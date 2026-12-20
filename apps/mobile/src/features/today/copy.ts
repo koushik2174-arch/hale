@@ -22,6 +22,7 @@ export const copy = {
     return `${part}, ${name}`;
   },
   backToToday: 'Back to today',
+  ask: 'Ask Hale',
   streak: (days: number) => (days === 1 ? '1 day' : `${n(days)} days`),
   streakLabel: (days: number, covered: number) =>
     `${n(days)} day streak${covered === 0 ? '' : covered === 1 ? ', 1 missed day covered' : `, ${n(covered)} missed days covered`}`,

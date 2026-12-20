@@ -296,6 +296,11 @@ ESLint (typescript-eslint + import-boundary rules) arrives with the first packag
      not up front. This keeps onboarding to 7–8 questions and asks for permission in context.
 5. **Flow 2:** AI ports and the Gemini adapter, food catalog, analyze/confirm, camera/voice/text/usuals, and the result sheet.
 6. **Flow 4:** the Today endpoint, the rule-engine brief and next action, rings, timeline, streak, nudges, Ask.
+   - Decision (step 6): Ask is one question and one answer, not a saved chat. History, action chips and
+     report-aware prompts wait for step 7 (reports), when there is more context worth keeping.
+     Distress and emergency words get fixed, human-written replies before any AI call.
+   - Decision (step 6): nudges are local notifications (lunch 14:30, dinner 21:30, only if that meal
+     isn't logged, at most 2 a day), offered once after the first log. Browsers don't get them.
 7. **Flow 3:** report upload job, extraction, normalisation, focus areas, Health screens.
 8. **Desktop layout, delight pass, and the edge-case pass** against section 6.
 9. **User-like testing:** run the 2 personas on an Android device and on desktop web, and log every bug in TESTING.md.

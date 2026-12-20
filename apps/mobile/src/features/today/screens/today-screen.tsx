@@ -2,6 +2,8 @@ import type { MealSlot } from '@hale/contracts';
 import { useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { sessionCopy, useSessionStore } from '@/features/session';
+import { AskSheet } from '@/features/assistant';
+import { clearNudges, NudgeOffer, useNudges } from '@/features/nudges';
 import { CaptureDock, CaptureSheet, DEFAULT_PHOTO_SOURCE, useMealCapture } from '@/features/meals';
 import { ApiError } from '@/shared/lib/api-error';
 import { formatShortDate, localToday } from '@/shared/lib/format';
@@ -47,6 +49,8 @@ export function TodayScreen() {
     view.isToday &&
     (today.isFetchedAfterMount || view.localDate === localToday(new Date()));
   const capture = useMealCapture({ logDate: isToday ? view.localDate : null });
+  const [asking, setAsking] = useState(false);
+  const nudges = useNudges(isToday ? view.meals.map((meal) => meal.slot) : null);
   const homeWeek = home.data?.week;
   const week =
     view && homeWeek?.some((d) => d.localDate === view.localDate) ? homeWeek : view?.week;
@@ -115,10 +119,21 @@ export function TodayScreen() {
 
             <BriefCard
               brief={view.brief}
+              onAsk={
+                isToday
+                  ? () => {
+                      setAsking(true);
+                    }
+                  : null
+              }
               onAction={() => {
                 logFor(briefSlot);
               }}
             />
+
+            {nudges.offer ? (
+              <NudgeOffer onAccept={() => void nudges.accept()} onDecline={nudges.decline} />
+            ) : null}
 
             <Rings
               kcal={view.eaten.kcal}
@@ -136,7 +151,11 @@ export function TodayScreen() {
           </>
         ) : null}
         {/* Until the Me screen lands (step 8), signing out lives at the foot of Today. */}
-        <Button title={sessionCopy.home.signOut} variant="quiet" onPress={() => void signOut()} />
+        <Button
+          title={sessionCopy.home.signOut}
+          variant="quiet"
+          onPress={() => void clearNudges().then(signOut)}
+        />
       </ScrollView>
 
       {isToday || (!view && !failed) ? (
@@ -145,6 +164,12 @@ export function TodayScreen() {
         </View>
       ) : null}
       <CaptureSheet capture={capture} />
+      <AskSheet
+        open={asking}
+        onClose={() => {
+          setAsking(false);
+        }}
+      />
     </Screen>
   );
 }
