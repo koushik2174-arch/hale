@@ -1,0 +1,54 @@
+# dependencies
+node_modules/
+
+# builds
+dist/
+build/
+web-build/
+*.tsbuildinfo
+coverage/
+
+# expo
+.expo/
+expo-env.d.ts
+apps/mobile/android/
+apps/mobile/ios/
+*.apk
+*.aab
+
+# env & secrets
+.env
+.env.*
+!.env.example
+
+# os / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# local uploads (dev file storage)
+apps/api/uploads/
+
+# claude local settings
+.claude/settings.local.json
+
+# signing & platform credentials
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.mobileprovision
+credentials.json
+google-services.json
+GoogleService-Info.plist
+
+# tooling caches
+.metro-health-check*
+.pnpm-store/
