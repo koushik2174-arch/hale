@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { LocalDate } from './common.js';
 import { Meal, MealSlot, MealTotals } from './meals.js';
+import { BiomarkerId, FocusId } from './reports.js';
 
 const Diet = z.enum(['veg', 'eggetarian', 'non_veg', 'vegan']);
 
@@ -57,5 +58,15 @@ export const Today = z.object({
   brief: Brief,
   /** Hour on the person's clock (their plan's timezone), for the greeting. */
   hour: z.number().int().min(0).max(23),
+  /** Report focus areas, each a daily cap or floor in grams with what's eaten so far. */
+  focus: z.array(
+    z.object({
+      id: FocusId,
+      marker: BiomarkerId,
+      kind: z.enum(['cap', 'floor']),
+      grams: z.number(),
+      eatenG: z.number(),
+    }),
+  ),
 });
 export type Today = z.infer<typeof Today>;

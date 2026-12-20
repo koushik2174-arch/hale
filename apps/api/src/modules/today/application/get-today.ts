@@ -10,8 +10,8 @@ import type { Brief } from '../domain/brief';
 import { hourIn } from '../domain/local-time';
 import { STREAK_WINDOW_DAYS, streakOn } from '../domain/streak';
 import type { Streak } from '../domain/streak';
-import { MEAL_HISTORY, PLAN_SOURCE } from './ports';
-import type { MealHistory, PlanSource, TodayPlan } from './ports';
+import { FOCUS_SOURCE, MEAL_HISTORY, PLAN_SOURCE } from './ports';
+import type { FocusSource, MealHistory, PlanSource, TodayFocus, TodayPlan } from './ports';
 
 export interface TodayView {
   localDate: string;
@@ -23,6 +23,8 @@ export interface TodayView {
   week: { localDate: string; kcal: number; logged: boolean }[];
   streak: Streak;
   brief: Brief;
+  /** Report focus areas with what's been eaten against each. */
+  focus: (Omit<TodayFocus, 'nutrient'> & { eatenG: number })[];
   /** Hour of the day on the person's own clock, so the greeting matches the brief. */
   hour: number;
   /** For the assistant's context; the HTTP view leaves it out. */
@@ -40,6 +42,7 @@ export class GetToday {
   constructor(
     @Inject(PLAN_SOURCE) private readonly plans: PlanSource,
     @Inject(MEAL_HISTORY) private readonly mealLog: MealHistory,
+    @Inject(FOCUS_SOURCE) private readonly focus: FocusSource,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -56,9 +59,10 @@ export class GetToday {
       });
     }
 
-    const [meals, days] = await Promise.all([
+    const [meals, days, focus] = await Promise.all([
       this.mealLog.forDay(userId, localDate),
       this.mealLog.totalsByDay(userId, addDays(today, -STREAK_WINDOW_DAYS), today),
+      this.focus.focusFor(userId, plan.targets.kcal),
     ]);
     const byDate = new Map(days.map((d) => [d.localDate, d]));
     const eaten = meals.reduce(
@@ -88,6 +92,7 @@ export class GetToday {
       }),
       hour,
       diet: plan.diet,
+      focus: focus.map(({ nutrient, ...area }) => ({ ...area, eatenG: eaten[nutrient] })),
       streak: streakOn(today, new Set(byDate.keys())),
       brief: briefFor({
         isToday,

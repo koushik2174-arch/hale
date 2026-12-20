@@ -197,7 +197,7 @@ describe('meals', () => {
       headers: { ...auth, 'content-type': 'application/json' },
       payload: JSON.stringify({
         kind: 'photo',
-        imageBase64: 'A'.repeat(7 * 1024 * 1024),
+        imageBase64: 'A'.repeat(13 * 1024 * 1024),
         mimeType: 'image/jpeg',
       }),
     });

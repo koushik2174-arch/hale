@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Clock } from '../../../shared/application/clock';
 import { RuleViolationError } from '../../../shared/domain/domain-error';
 import { GetToday } from './get-today';
-import type { MealHistory, PlanSource } from './ports';
+import type { FocusSource, MealHistory, PlanSource } from './ports';
 
 const plans: PlanSource = {
   planOf: () =>
@@ -25,7 +25,13 @@ function setup(iso: string) {
       Promise.resolve([{ localDate: '2026-12-20', kcal: 500, proteinG: 30, meals: 1 }]),
   };
   const clock: Clock = { now: () => new Date(iso) };
-  return { asked, getToday: new GetToday(plans, history, clock) };
+  const focus: FocusSource = {
+    focusFor: () =>
+      Promise.resolve([
+        { id: 'fiber_floor', marker: 'ldl', kind: 'floor', grams: 30, nutrient: 'fiberG' },
+      ]),
+  };
+  return { asked, getToday: new GetToday(plans, history, focus, clock) };
 }
 
 describe('GetToday', () => {
@@ -40,6 +46,9 @@ describe('GetToday', () => {
     expect(view.week.at(-2)).toMatchObject({ localDate: '2026-12-20', logged: true });
     // Yesterday logged, today not yet: the streak holds.
     expect(view.streak.current).toBe(1);
+    expect(view.focus).toEqual([
+      { id: 'fiber_floor', marker: 'ldl', kind: 'floor', grams: 30, eatenG: 0 },
+    ]);
   });
 
   it('refuses days in the future or past the 30-day window', async () => {

@@ -7,3 +7,4 @@ export * from './plan.js';
 export * from './meals.js';
 export * from './today.js';
 export * from './assistant.js';
+export * from './reports.js';

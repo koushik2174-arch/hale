@@ -302,6 +302,24 @@ ESLint (typescript-eslint + import-boundary rules) arrives with the first packag
    - Decision (step 6): nudges are local notifications (lunch 14:30, dinner 21:30, only if that meal
      isn't logged, at most 2 a day), offered once after the first log. Browsers don't get them.
 7. **Flow 3:** report upload job, extraction, normalisation, focus areas, Health screens.
+   - Decision (step 7): reading is a request, not a background job. The person waits on the
+     confirm step anyway, and nothing is saved until they check the values, so a job queue would
+     add moving parts without saving them time.
+   - Decision (step 7): the AI only copies names, numbers, units and lab ranges off the page.
+     A curated catalog of 14 common markers does units, sex-specific ranges, status, critical
+     flags and meanings. Unknown markers are shown as printed, not judged.
+   - Decision (step 7): focus areas are the levers Hale can track honestly with the nutrients
+     meals already carry: a fat budget (25% of energy), a carb budget (45%) and a fibre goal
+     (30 g). Iron, B12 and vitamin D get food tips and "ask your doctor", not fake tracking.
+   - With no AI key, "Type values instead" fills the same confirm step from a common panel.
+   - Decision (step 7), privacy: a lab page carries the patient's printed name, and redacting
+     a PDF or photo on the phone isn't reliable. So the page goes to the AI as uploaded, with
+     nothing from the profile added. The prompt forbids identity fields, the response schema
+     has no place for them, and only result rows are stored. The upload sheet says so, and
+     "Type values instead" keeps the whole flow off the AI.
+   - Decision (step 7): one report, one request. A password-protected PDF is caught on the
+     server before any AI call. The same report saved twice (same date, same results) is
+     refused. The phone checks size at 8 MB, under the 11 MB request cap.
 8. **Desktop layout, delight pass, and the edge-case pass** against section 6.
 9. **User-like testing:** run the 2 personas on an Android device and on desktop web, and log every bug in TESTING.md.
 10. **Ship:** seed demo profiles, deploy, build the APK, write the README with decisions and cuts, record the Loom.

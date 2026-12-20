@@ -10,6 +10,7 @@ import { MealsModule } from './modules/meals';
 import { ProfileModule } from './modules/profile';
 import { TodayModule } from './modules/today';
 import { AssistantModule } from './modules/assistant';
+import { ReportsModule } from './modules/reports';
 import { ProblemDetailsFilter } from './shared/http/problem-details.filter';
 import { CoreModule } from './shared/infrastructure/core.module';
 import { DatabaseModule } from './shared/infrastructure/database/database.module';
@@ -58,6 +59,7 @@ function pathOnly(url: string | undefined): string {
     MealsModule,
     TodayModule,
     AssistantModule,
+    ReportsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ProblemDetailsFilter },

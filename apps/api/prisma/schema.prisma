@@ -22,6 +22,8 @@ model User {
   profile     Profile?
   goalTargets GoalTarget[]
   meals       Meal[]
+  reports     LabReport[]
+  focusAreas  FocusArea[]
 
   @@map("users")
 }
@@ -137,4 +139,38 @@ model Meal {
   @@unique([userId, idempotencyKey])
   @@index([userId, localDate])
   @@map("meals")
+}
+
+/// A lab report the person confirmed. Results are stored already read (Hale's unit, status,
+/// range), so a later catalog change never silently rewrites an old report.
+model LabReport {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  /// The day the sample was taken, as printed on the report.
+  takenOn   DateTime @map("taken_on") @db.Date
+  results   Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, takenOn])
+  @@map("lab_reports")
+}
+
+enum FocusKind {
+  fat_cap
+  carb_cap
+  fiber_floor
+}
+
+/// A food lever the person accepted from a report; Today tracks it daily.
+model FocusArea {
+  userId    String    @map("user_id") @db.Uuid
+  focus     FocusKind
+  /// The marker that suggested it ("because your LDL was high").
+  marker    String
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, focus])
+  @@map("focus_areas")
 }
