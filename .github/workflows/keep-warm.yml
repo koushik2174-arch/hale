@@ -1,0 +1,22 @@
+# Render's free plan sleeps after 15 idle minutes, and a cold start takes about a minute.
+# Pinging /health every 10 minutes keeps the demo API awake for reviewers. GitHub runs cron
+# only from the default branch, often 5-15 minutes late, and pauses schedules after 60 days
+# without repo activity, so the API can still be asleep now and then.
+name: Keep API warm
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    if: ${{ vars.API_URL != '' }}
+    env:
+      API_URL: ${{ vars.API_URL }}
+    steps:
+      - run: curl -fsS --max-time 90 "$API_URL/health"

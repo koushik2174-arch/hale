@@ -29,8 +29,14 @@ const EnvSchema = z
     TRUST_PROXY: TrustProxy,
     /** HMAC key for session tokens. Generate with: openssl rand -base64 48 */
     JWT_SECRET: z.string().min(32, 'Use at least 32 characters'),
-    /** Free key from Google AI Studio. Without it, photo and voice logging are switched off. */
-    GEMINI_API_KEY: z.string().min(20).optional(),
+    /**
+     * Free key from Google AI Studio. Without it, photo and voice logging are switched off.
+     * Hosts can pass an unset secret as "", which means the same as no key.
+     */
+    GEMINI_API_KEY: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.string().min(20).optional(),
+    ),
     GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),
     AI_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60_000).default(20_000),
   })

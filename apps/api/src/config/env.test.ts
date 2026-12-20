@@ -22,6 +22,11 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...valid, JWT_SECRET: 'short' })).toThrow(/JWT_SECRET/);
   });
 
+  it('treats an empty AI key as no key, and still refuses a malformed one', () => {
+    expect(loadConfig({ ...valid, GEMINI_API_KEY: '' }).GEMINI_API_KEY).toBeUndefined();
+    expect(() => loadConfig({ ...valid, GEMINI_API_KEY: 'short' })).toThrow(/GEMINI_API_KEY/);
+  });
+
   it('refuses to start without a Postgres URL', () => {
     expect(() => loadConfig({ JWT_SECRET: valid.JWT_SECRET })).toThrow(/DATABASE_URL/);
     expect(() => loadConfig({ DATABASE_URL: 'mysql://x@y/z' })).toThrow(/DATABASE_URL/);
