@@ -7,11 +7,12 @@ services:
     region: singapore
     plan: free
     # NODE_ENV=production is set below, so devDependencies (Prisma, Nest CLI) need --prod=false.
+    # `corepack pnpm` runs the pinned pnpm without `corepack enable`, which would try to
+    # overwrite Render's read-only /usr/bin/pnpm.
     buildCommand: >-
-      corepack enable &&
-      pnpm install --frozen-lockfile --prod=false &&
-      pnpm --filter @hale/contracts build &&
-      pnpm --filter @hale/api build
+      corepack pnpm install --frozen-lockfile --prod=false &&
+      corepack pnpm --filter @hale/contracts build &&
+      corepack pnpm --filter @hale/api build
     # Migrations run before the server starts, so a deploy never serves an old schema.
     # Uses the installed binaries directly, so start-up doesn't depend on pnpm being on PATH.
     startCommand: cd apps/api && npx --no-install prisma migrate deploy && node dist/main.js
@@ -19,6 +20,9 @@ services:
     envVars:
       - key: NODE_VERSION
         value: '24'
+      # Lets corepack fetch the pinned pnpm without waiting on a prompt in the build shell.
+      - key: COREPACK_ENABLE_DOWNLOAD_PROMPT
+        value: '0'
       - key: NODE_ENV
         value: production
       - key: LOG_LEVEL
