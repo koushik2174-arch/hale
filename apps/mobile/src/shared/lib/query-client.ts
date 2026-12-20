@@ -32,9 +32,10 @@ export const queryPersister = createAsyncStoragePersister({
 
 export const PERSIST_MAX_AGE_MS = DAY_MS;
 
-/** Session checks are always live; everything else may be shown from the offline cache. */
+/** Session checks and previews are always live; the rest may come from the offline cache. */
 export const shouldPersistQuery = (queryKey: readonly unknown[]): boolean =>
-  queryKey[0] !== 'session';
+  // Previews depend on today's date; a stale one after midnight would show the wrong date.
+  queryKey[0] !== 'session' && queryKey[0] !== 'plan-preview';
 
 /** Forget everything cached for the previous person, in memory and on disk. */
 export async function clearQueryCache(): Promise<void> {

@@ -290,6 +290,10 @@ ESLint (typescript-eslint + import-boundary rules) arrives with the first packag
    - API: config, Prisma schema and migrations, auth, profile and the target calculator, with tests.
    - Mobile: tokens, primitives, AdaptiveSheet, navigation shell, phone screen.
 4. **Flow 1:** onboarding and the plan reveal, end to end.
+   - Decision (step 4): onboarding questions 8 (recent blood report?) and 9 (notification priming)
+     move to where they are acted on. The report offer appears on Today and Health until a report
+     exists (step 7). Notification permission is asked the first time a nudge would help (step 6),
+     not up front. This keeps onboarding to 7–8 questions and asks for permission in context.
 5. **Flow 2:** AI ports and the Gemini adapter, food catalog, analyze/confirm, camera/voice/text/usuals, and the result sheet.
 6. **Flow 4:** the Today endpoint, the rule-engine brief and next action, rings, timeline, streak, nudges, Ask.
 7. **Flow 3:** report upload job, extraction, normalisation, focus areas, Health screens.

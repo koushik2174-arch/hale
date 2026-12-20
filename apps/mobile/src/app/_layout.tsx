@@ -9,13 +9,15 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { useRefreshSession, useSessionStore } from '@/features/session';
+import { clearOnboarding, useOnboardingHydrated, useRevealing } from '@/features/onboarding';
+import { onSignOut, useRefreshSession, useSessionStore } from '@/features/session';
 import {
   PERSIST_MAX_AGE_MS,
   queryClient,
   queryPersister,
   shouldPersistQuery,
 } from '@/shared/lib/query-client';
+import { routeArea } from '@/shared/lib/route-access';
 import { colors } from '@/shared/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -23,14 +25,23 @@ void SplashScreen.preventAutoHideAsync();
 function Routes() {
   const session = useSessionStore((s) => s.session);
   useRefreshSession();
-  const signedIn = session.status === 'signedIn';
+  const revealing = useRevealing(session.status === 'signedIn' ? session.user.id : null);
+  const area = routeArea({
+    signedIn: session.status === 'signedIn',
+    onboarded: session.status === 'signedIn' && session.user.onboarded,
+    revealing,
+  });
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-      <Stack.Protected guard={!signedIn}>
+      <Stack.Protected guard={area === 'sign-in'}>
         <Stack.Screen name="sign-in" />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn}>
+      <Stack.Protected guard={area === 'onboarding'}>
+        <Stack.Screen name="onboarding" />
+        <Stack.Screen name="plan-reveal" options={{ animation: 'fade' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={area === 'app'}>
         <Stack.Screen name="(app)" />
       </Stack.Protected>
     </Stack>
@@ -45,13 +56,18 @@ export default function RootLayout() {
   });
   const sessionStatus = useSessionStore((s) => s.session.status);
   const hydrate = useSessionStore((s) => s.hydrate);
+  const onboardingHydrated = useOnboardingHydrated();
 
   useEffect(() => {
     void hydrate();
   }, [hydrate]);
 
+  // Per-person answers on this device go when the person signs out.
+  useEffect(() => onSignOut(clearOnboarding), []);
+
   // A font failure falls back to system fonts rather than holding the splash forever.
-  const ready = (fontsLoaded || fontError !== null) && sessionStatus !== 'loading';
+  const ready =
+    (fontsLoaded || fontError !== null) && sessionStatus !== 'loading' && onboardingHydrated;
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();

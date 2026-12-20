@@ -32,6 +32,20 @@ function parseSaved(raw: string | null): StoredSession | null {
   }
 }
 
+type SignOutHandler = () => void;
+const signOutHandlers = new Set<SignOutHandler>();
+
+/**
+ * Lets other parts of the app forget their per-person data on sign-out without the session
+ * feature depending on them. Returns an unsubscribe function.
+ */
+export function onSignOut(handler: SignOutHandler): () => void {
+  signOutHandlers.add(handler);
+  return () => {
+    signOutHandlers.delete(handler);
+  };
+}
+
 const save = (session: StoredSession) => tokenStorage.write(JSON.stringify(session));
 
 export const useSessionStore = create<SessionStore>()((set, get) => ({
@@ -60,6 +74,9 @@ export const useSessionStore = create<SessionStore>()((set, get) => ({
     await tokenStorage.clear().catch(() => undefined);
     // The next person on this device must not see the previous person's plan or meals.
     await clearQueryCache().catch(() => undefined);
+    signOutHandlers.forEach((handler) => {
+      handler();
+    });
     set({ session: { status: 'signedOut' } });
   },
 }));

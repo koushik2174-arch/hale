@@ -24,4 +24,6 @@ export const radius = {
 export const shadows = {
   card: '0px 4px 12px rgba(43, 36, 24, 0.06)',
   sheet: '0px 8px 28px rgba(43, 36, 24, 0.12)',
+  /** A selected segment lifting off its track. */
+  lift: '0px 1px 3px rgba(43, 36, 24, 0.12)',
 } as const;
