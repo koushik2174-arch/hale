@@ -6,6 +6,12 @@ change what you should eat. Every day it tells you one clear thing to do next.
 
 It runs on Android, iOS and the web from one Expo codebase, talking to a NestJS API on Postgres.
 
+## Try it
+
+- **Android app:** [Hale.apk](https://github.com/koushik2174-arch/hale/releases/download/v1.0.0/Hale.apk) (33 MB). Open it on the phone and allow the install once.
+- **Demo video, one minute:** [Hale-demo.mp4](https://github.com/koushik2174-arch/hale/releases/download/v1.0.0/Hale-demo.mp4)
+- **Live API:** https://hale-api-cyl9.onrender.com/health, running on Render's free plan with Neon Postgres. The first request after a quiet spell can take up to a minute while it wakes.
+
 ## What works
 
 | Flow                | What you do                                                   | What Hale does                                                                                                                                                                  |
